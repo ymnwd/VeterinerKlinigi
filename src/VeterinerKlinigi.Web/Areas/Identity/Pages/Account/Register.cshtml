@@ -1,0 +1,43 @@
+@page
+@model VeterinerKlinigi.Web.Areas.Identity.Pages.Account.RegisterModel
+@{
+    ViewData["Title"] = "Üye Ol";
+}
+
+<h1>Üye Ol</h1>
+
+<div class="row">
+    <div class="col-md-5">
+        <form method="post" asp-route-returnUrl="@Model.ReturnUrl">
+            @* Genel hatalar burada gösterilir. *@
+            <div asp-validation-summary="ModelOnly" class="text-danger" role="alert"></div>
+
+            <div class="mb-3">
+                <label asp-for="Input.AdSoyad" class="form-label"></label>
+                <input asp-for="Input.AdSoyad" class="form-control" autocomplete="name" />
+                <span asp-validation-for="Input.AdSoyad" class="text-danger"></span>
+            </div>
+            <div class="mb-3">
+                <label asp-for="Input.Eposta" class="form-label"></label>
+                <input asp-for="Input.Eposta" class="form-control" autocomplete="username" />
+                <span asp-validation-for="Input.Eposta" class="text-danger"></span>
+            </div>
+            <div class="mb-3">
+                <label asp-for="Input.Sifre" class="form-label"></label>
+                <input asp-for="Input.Sifre" class="form-control" autocomplete="new-password" />
+                <span asp-validation-for="Input.Sifre" class="text-danger"></span>
+            </div>
+            <div class="mb-3">
+                <label asp-for="Input.SifreTekrar" class="form-label"></label>
+                <input asp-for="Input.SifreTekrar" class="form-control" autocomplete="new-password" />
+                <span asp-validation-for="Input.SifreTekrar" class="text-danger"></span>
+            </div>
+            <button type="submit" class="btn btn-primary w-100">Üye Ol</button>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    @* Tarayıcıda (client) doğrulama için jQuery Validation. *@
+    <partial name="_ValidationScriptsPartial" />
+}
