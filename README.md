@@ -2,7 +2,7 @@
 
 - **Öğrenci Numarası:** b241200555
 - **Adı Soyadı:** Yaman Ustaoğlu
-- **Ders Grubu:** _(doldurulacak)_
+- **Ders Grubu:** B
 - **GitHub:** https://github.com/ymnwd/VeterinerKlinigi
 
 ## Proje Hakkında
