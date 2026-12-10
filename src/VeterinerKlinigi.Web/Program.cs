@@ -11,7 +11,20 @@ builder.Services.AddDbContext<ApplicationDbContext>(options =>
     options.UseSqlite(connectionString));
 builder.Services.AddDatabaseDeveloperPageExceptionFilter();
 
-builder.Services.AddDefaultIdentity<ApplicationUser>(options => options.SignIn.RequireConfirmedAccount = true)
+// Kullanıcı girişi (Identity) ayarları.
+builder.Services.AddDefaultIdentity<ApplicationUser>(options =>
+    {
+        // E-posta onayı beklemeden giriş yapılabilsin.
+        options.SignIn.RequireConfirmedAccount = false;
+
+        // Basit şifre kuralı: en az 3 karakter yeterli (admin şifresi "sau").
+        options.Password.RequiredLength = 3;
+        options.Password.RequireDigit = false;
+        options.Password.RequireLowercase = false;
+        options.Password.RequireUppercase = false;
+        options.Password.RequireNonAlphanumeric = false;
+    })
+    .AddRoles<IdentityRole>() // Rol desteği (Admin, Veteriner, Uye)
     .AddEntityFrameworkStores<ApplicationDbContext>();
 builder.Services.AddControllersWithViews();
 
@@ -21,6 +34,12 @@ var app = builder.Build();
 if (app.Environment.IsDevelopment())
 {
     app.UseMigrationsEndPoint();
+
+    // Açılışta veritabanını güncelle, sonra rolleri ve admin hesabını oluştur.
+    using var scope = app.Services.CreateScope();
+    var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+    db.Database.Migrate();
+    await DbSeeder.SeedAsync(scope.ServiceProvider);
 }
 else
 {
