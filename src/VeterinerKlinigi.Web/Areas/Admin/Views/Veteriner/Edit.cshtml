@@ -1,0 +1,17 @@
+@model Veteriner
+@{
+    ViewData["Title"] = "Veterineri Düzenle";
+}
+
+<h1>Veterineri Düzenle</h1>
+
+<form asp-action="Edit" method="post" class="col-md-6">
+    @* Form alanları ekleme ve düzenlemede aynı olduğu için ortak dosyada. *@
+    <partial name="_Form" />
+    <button type="submit" class="btn btn-primary">Kaydet</button>
+    <a asp-action="Index" class="btn btn-secondary">Listeye Dön</a>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

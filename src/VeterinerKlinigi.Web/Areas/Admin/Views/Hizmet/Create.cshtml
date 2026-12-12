@@ -1,0 +1,17 @@
+@model Hizmet
+@{
+    ViewData["Title"] = "Hizmet Ekle";
+}
+
+<h1>Hizmet Ekle</h1>
+
+<form asp-action="Create" method="post" class="col-md-6">
+    @* Form alanları ekleme ve düzenlemede aynı olduğu için ortak dosyada. *@
+    <partial name="_Form" />
+    <button type="submit" class="btn btn-primary">Ekle</button>
+    <a asp-action="Index" class="btn btn-secondary">Listeye Dön</a>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

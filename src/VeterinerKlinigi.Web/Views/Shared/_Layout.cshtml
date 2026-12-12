@@ -30,7 +30,13 @@
                         @if (User.IsInRole(Roller.Admin))
                         {
                             <li class="nav-item">
-                                <a class="nav-link text-dark" href="#">Yönetim</a>
+                                <a class="nav-link text-dark" asp-area="Admin" asp-controller="Hizmet" asp-action="Index">Hizmetler</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link text-dark" asp-area="Admin" asp-controller="Veteriner" asp-action="Index">Veterinerler</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link text-dark" asp-area="Admin" asp-controller="Musaitlik" asp-action="Index">Müsaitlik</a>
                             </li>
                         }
                         @if (User.IsInRole(Roller.Veteriner))
@@ -53,6 +59,11 @@
     </header>
     <div class="container">
         <main role="main" class="pb-3">
+            @* İşlem sonrası bir kez gösterilen bilgi mesajı. *@
+            @if (TempData["Mesaj"] is string mesaj)
+            {
+                <div class="alert alert-success" role="status">@mesaj</div>
+            }
             @RenderBody()
         </main>
     </div>

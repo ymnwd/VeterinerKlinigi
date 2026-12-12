@@ -1,9 +1,10 @@
 using Microsoft.AspNetCore.Identity;
+using Microsoft.EntityFrameworkCore;
 using VeterinerKlinigi.Web.Models;
 
 namespace VeterinerKlinigi.Web.Data;
 
-// Uygulama açılırken rolleri ve admin hesabını oluşturur.
+// Uygulama açılırken rolleri, admin hesabını ve örnek hizmetleri oluşturur.
 // Önce var mı diye bakar, bu yüzden tekrar tekrar çalışması sorun olmaz.
 public static class DbSeeder
 {
@@ -45,6 +46,19 @@ public static class DbSeeder
         if (!await kullaniciYonetici.IsInRoleAsync(admin, Roller.Admin))
         {
             KontrolEt(await kullaniciYonetici.AddToRoleAsync(admin, Roller.Admin));
+        }
+
+        // 4) Örnek hizmetler: sadece tablo boşsa ekle.
+        var db = servisler.GetRequiredService<ApplicationDbContext>();
+        if (!await db.Hizmetler.AnyAsync())
+        {
+            db.Hizmetler.AddRange(
+                new Hizmet { Ad = "Muayene", SureDakika = 30, Ucret = 750 },
+                new Hizmet { Ad = "Aşı", SureDakika = 15, Ucret = 500 },
+                new Hizmet { Ad = "Kısırlaştırma", SureDakika = 90, Ucret = 4500 },
+                new Hizmet { Ad = "Diş temizliği", SureDakika = 45, Ucret = 2000 },
+                new Hizmet { Ad = "Tıraş ve bakım", SureDakika = 60, Ucret = 1000 });
+            await db.SaveChangesAsync();
         }
     }
 
