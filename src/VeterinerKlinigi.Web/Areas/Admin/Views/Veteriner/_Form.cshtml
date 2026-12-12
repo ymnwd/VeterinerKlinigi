@@ -1,0 +1,39 @@
+@model Veteriner
+
+<div asp-validation-summary="ModelOnly" class="text-danger" role="alert"></div>
+
+<div class="mb-3">
+    <label asp-for="AdSoyad" class="form-label"></label>
+    <input asp-for="AdSoyad" class="form-control" />
+    <span asp-validation-for="AdSoyad" class="text-danger"></span>
+</div>
+<div class="mb-3">
+    <label asp-for="UzmanlikAlanlari" class="form-label"></label>
+    <input asp-for="UzmanlikAlanlari" class="form-control" />
+    <span asp-validation-for="UzmanlikAlanlari" class="text-danger"></span>
+</div>
+<div class="mb-3">
+    <label asp-for="Telefon" class="form-label"></label>
+    <input asp-for="Telefon" class="form-control" />
+    <span asp-validation-for="Telefon" class="text-danger"></span>
+</div>
+@* Seçilen hesaba Veteriner rolü verilir. Boş bırakılabilir. *@
+<div class="mb-3">
+    <label asp-for="KullaniciId" class="form-label"></label>
+    <select asp-for="KullaniciId" asp-items="@((List<SelectListItem>)ViewBag.Kullanicilar)" class="form-select">
+        <option value="">Hesap yok</option>
+    </select>
+    <span asp-validation-for="KullaniciId" class="text-danger"></span>
+</div>
+<div class="mb-3">
+    <p class="mb-1">Verdiği Hizmetler</p>
+    @* Aynı isimli kutular: işaretlenenlerin Id'leri bir dizi olarak gönderilir. *@
+    @foreach (var hizmet in (List<Hizmet>)ViewBag.Hizmetler)
+    {
+        <div class="form-check">
+            <input type="checkbox" class="form-check-input" name="secilenHizmetler" value="@hizmet.Id"
+                   id="hizmet-@hizmet.Id" checked="@(((List<int>)ViewBag.SeciliHizmetler).Contains(hizmet.Id))" />
+            <label class="form-check-label" for="hizmet-@hizmet.Id">@hizmet.Ad</label>
+        </div>
+    }
+</div>

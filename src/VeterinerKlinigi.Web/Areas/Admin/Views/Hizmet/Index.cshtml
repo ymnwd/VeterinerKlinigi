@@ -1,0 +1,38 @@
+@model List<Hizmet>
+@{
+    ViewData["Title"] = "Hizmetler";
+}
+
+<h1>Hizmetler</h1>
+<p><a asp-action="Create" class="btn btn-primary">Yeni Ekle</a></p>
+
+<table class="table table-striped align-middle">
+    <thead>
+        <tr>
+            <th>Hizmet Adı</th>
+            <th>Süre</th>
+            <th>Ücret</th>
+            <th></th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var kayit in Model)
+        {
+            <tr>
+                <td>@kayit.Ad</td>
+                <td>@kayit.SureDakika dk</td>
+                <td>@kayit.Ucret.ToString("N2") TL</td>
+                <td class="text-end">
+                    <a asp-action="Details" asp-route-id="@kayit.Id" class="btn btn-sm btn-outline-secondary">Detay</a>
+                    <a asp-action="Edit" asp-route-id="@kayit.Id" class="btn btn-sm btn-outline-primary">Düzenle</a>
+                    <a asp-action="Delete" asp-route-id="@kayit.Id" class="btn btn-sm btn-outline-danger">Sil</a>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+@if (Model.Count == 0)
+{
+    <p class="text-muted">Henüz kayıt yok.</p>
+}

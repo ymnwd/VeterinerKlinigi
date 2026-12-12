@@ -1,0 +1,22 @@
+@model Hizmet
+@{
+    ViewData["Title"] = "Hizmet Detayı";
+}
+
+<h1>Hizmet Detayı</h1>
+
+<dl class="row">
+    <dt class="col-sm-3">Hizmet Adı</dt>
+    <dd class="col-sm-9">@Model.Ad</dd>
+    <dt class="col-sm-3">Açıklama</dt>
+    <dd class="col-sm-9">@(Model.Aciklama ?? "-")</dd>
+    <dt class="col-sm-3">Süre</dt>
+    <dd class="col-sm-9">@Model.SureDakika dk</dd>
+    <dt class="col-sm-3">Ücret</dt>
+    <dd class="col-sm-9">@Model.Ucret.ToString("N2") TL</dd>
+    <dt class="col-sm-3">Veterinerler</dt>
+    <dd class="col-sm-9">@(Model.Veterinerler.Count == 0 ? "-" : string.Join(", ", Model.Veterinerler.Select(v => v.AdSoyad)))</dd>
+</dl>
+
+<a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-primary">Düzenle</a>
+<a asp-action="Index" class="btn btn-secondary">Listeye Dön</a>

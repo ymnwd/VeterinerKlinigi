@@ -26,7 +26,14 @@ builder.Services.AddDefaultIdentity<ApplicationUser>(options =>
     })
     .AddRoles<IdentityRole>() // Rol desteği (Admin, Veteriner, Uye)
     .AddEntityFrameworkStores<ApplicationDbContext>();
-builder.Services.AddControllersWithViews();
+builder.Services.AddControllersWithViews(options =>
+{
+    // Boş veya hatalı değerlerde hazır İngilizce mesajlar yerine Türkçe mesaj göster.
+    var mesajlar = options.ModelBindingMessageProvider;
+    mesajlar.SetValueMustNotBeNullAccessor(_ => "Bu alan zorunludur.");
+    mesajlar.SetAttemptedValueIsInvalidAccessor((deger, alan) => "Girilen değer geçersiz.");
+    mesajlar.SetValueMustBeANumberAccessor(alan => "Lütfen bir sayı girin.");
+});
 
 var app = builder.Build();
 
@@ -49,11 +56,21 @@ else
 }
 
 app.UseHttpsRedirection();
+
+// Tarih ve sayılar her bilgisayarda Türkçe biçimde gösterilsin.
+app.UseRequestLocalization("tr-TR");
+
 app.UseRouting();
 
 app.UseAuthorization();
 
 app.MapStaticAssets();
+
+// Yönetim sayfaları: /Admin/Hizmet, /Admin/Veteriner, /Admin/Musaitlik
+app.MapControllerRoute(
+    name: "areas",
+    pattern: "{area:exists}/{controller=Hizmet}/{action=Index}/{id?}")
+    .WithStaticAssets();
 
 app.MapControllerRoute(
     name: "default",

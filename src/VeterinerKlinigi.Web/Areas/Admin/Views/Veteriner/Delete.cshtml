@@ -1,0 +1,14 @@
+@model Veteriner
+@{
+    ViewData["Title"] = "Veterineri Sil";
+}
+
+<h1>Veterineri Sil</h1>
+@* Silinemiyorsa sebebi burada gösterilir. *@
+<div asp-validation-summary="ModelOnly" class="text-danger" role="alert"></div>
+<p><strong>@Model.AdSoyad</strong> kaydını silmek istediğinize emin misiniz?</p>
+
+<form asp-action="Delete" asp-route-id="@Model.Id" method="post">
+    <button type="submit" class="btn btn-danger">Sil</button>
+    <a asp-action="Index" class="btn btn-secondary">Vazgeç</a>
+</form>

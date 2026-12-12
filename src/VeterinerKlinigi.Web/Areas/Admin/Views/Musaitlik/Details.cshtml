@@ -1,0 +1,20 @@
+@model VeterinerMusaitlik
+@{
+    ViewData["Title"] = "Müsaitlik Detayı";
+}
+
+<h1>Müsaitlik Detayı</h1>
+
+<dl class="row">
+    <dt class="col-sm-3">Veteriner</dt>
+    <dd class="col-sm-9">@Model.Veteriner?.AdSoyad</dd>
+    <dt class="col-sm-3">Gün</dt>
+    <dd class="col-sm-9">@Gunler.Ad(Model.Gun)</dd>
+    <dt class="col-sm-3">Başlangıç Saati</dt>
+    <dd class="col-sm-9">@Model.BaslangicSaati.ToString("HH:mm")</dd>
+    <dt class="col-sm-3">Bitiş Saati</dt>
+    <dd class="col-sm-9">@Model.BitisSaati.ToString("HH:mm")</dd>
+</dl>
+
+<a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-primary">Düzenle</a>
+<a asp-action="Index" class="btn btn-secondary">Listeye Dön</a>
