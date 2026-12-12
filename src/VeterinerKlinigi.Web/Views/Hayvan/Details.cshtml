@@ -32,6 +32,10 @@
             <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-primary">Düzenle</a>
             <a asp-action="Delete" asp-route-id="@Model.Id" class="btn btn-danger">Sil</a>
         }
+        @if (User.IsInRole(Roller.Uye) && ViewBag.Duzenleyebilir)
+        {
+            <a asp-controller="Randevu" asp-action="Create" asp-route-hayvanId="@Model.Id" class="btn btn-success">Randevu Al</a>
+        }
         <a asp-action="@liste" class="btn btn-secondary">Listeye Dön</a>
     </div>
 </div>

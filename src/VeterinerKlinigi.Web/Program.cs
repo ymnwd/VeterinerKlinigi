@@ -34,6 +34,7 @@ builder.Services.AddScoped<IFotografService, FotografService>();
 builder.Services.AddScoped<IEvcilHayvanService, EvcilHayvanService>();
 builder.Services.AddScoped<IAsiKaydiService, AsiKaydiService>();
 builder.Services.AddScoped<ICalismaSaatiService, CalismaSaatiService>();
+builder.Services.AddScoped<IRandevuService, RandevuService>();
 
 builder.Services.AddControllersWithViews(options =>
 {

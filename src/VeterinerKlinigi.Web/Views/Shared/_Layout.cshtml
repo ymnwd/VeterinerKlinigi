@@ -41,6 +41,9 @@
                             <li class="nav-item">
                                 <a class="nav-link text-dark" asp-area="Admin" asp-controller="CalismaSaati" asp-action="Index">Çalışma Saatleri</a>
                             </li>
+                            <li class="nav-item">
+                                <a class="nav-link text-dark" asp-area="" asp-controller="Randevu" asp-action="Tumu">Tüm Randevular</a>
+                            </li>
                         }
                         @if (User.IsInRole(Roller.Veteriner))
                         {
@@ -60,6 +63,9 @@
                                 <a class="nav-link text-dark" asp-area="" asp-controller="Hayvan" asp-action="Index">Hayvanlarım</a>
                             </li>
                             <li class="nav-item">
+                                <a class="nav-link text-dark" asp-area="" asp-controller="Randevu" asp-action="Index">Randevularım</a>
+                            </li>
+                            <li class="nav-item">
                                 <a class="nav-link text-dark" asp-area="" asp-controller="Asi" asp-action="Yaklasan">Yaklaşan Aşılar</a>
                             </li>
                         }
@@ -75,6 +81,10 @@
             @if (TempData["Mesaj"] is string mesaj)
             {
                 <div class="alert alert-success" role="status">@mesaj</div>
+            }
+            @if (TempData["Hata"] is string hata)
+            {
+                <div class="alert alert-danger" role="alert">@hata</div>
             }
             @RenderBody()
         </main>

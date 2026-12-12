@@ -1,0 +1,17 @@
+@model RandevuFormModel
+@{
+    ViewData["Title"] = "Randevuyu Düzenle";
+}
+
+<h1>Randevuyu Düzenle</h1>
+
+<form asp-action="Edit" method="post" class="col-md-6">
+    <partial name="_Form" />
+    <button type="submit" class="btn btn-primary">Kaydet</button>
+    <a asp-action="Details" asp-route-id="@ViewContext.RouteData.Values["id"]" class="btn btn-secondary">Vazgeç</a>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script src="~/js/randevu-form.js" asp-append-version="true"></script>
+}

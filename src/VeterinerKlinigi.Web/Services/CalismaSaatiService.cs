@@ -50,19 +50,10 @@ public class CalismaSaatiService(ApplicationDbContext db) : ICalismaSaatiService
         return IslemSonucu.Tamam;
     }
 
-    public async Task<string?> AcikMiKontrolEtAsync(DayOfWeek gun, TimeOnly baslangic, TimeOnly bitis)
+    public async Task<KlinikCalismaSaati> GunGetirAsync(DayOfWeek gun)
     {
-        var saat = await db.KlinikCalismaSaatleri.FirstOrDefaultAsync(s => s.Gun == gun);
-        if (saat == null || saat.KapaliMi)
-        {
-            return $"Klinik {Gunler.Ad(gun)} günü kapalıdır.";
-        }
-
-        if (baslangic < saat.Acilis || bitis > saat.Kapanis)
-        {
-            return $"Klinik {Gunler.Ad(gun)} günü {saat.Acilis:HH:mm} - {saat.Kapanis:HH:mm} arasında açıktır.";
-        }
-
-        return null;
+        // Kayıt yoksa o günü kapalı sayıyoruz.
+        return await db.KlinikCalismaSaatleri.FirstOrDefaultAsync(s => s.Gun == gun)
+            ?? new KlinikCalismaSaati { Gun = gun, KapaliMi = true };
     }
 }

@@ -166,8 +166,8 @@ public class MusaitlikController(
         }
 
         // Veteriner, klinik kapalıyken müsait olamaz.
-        var kapaliNedeni = await calismaSaatiServisi.AcikMiKontrolEtAsync(
-            yeni.Gun, yeni.BaslangicSaati, yeni.BitisSaati);
+        var klinikSaati = await calismaSaatiServisi.GunGetirAsync(yeni.Gun);
+        var kapaliNedeni = klinikSaati.KapaliNedeni(yeni.BaslangicSaati, yeni.BitisSaati);
         if (kapaliNedeni != null)
         {
             ModelState.AddModelError(string.Empty, kapaliNedeni);

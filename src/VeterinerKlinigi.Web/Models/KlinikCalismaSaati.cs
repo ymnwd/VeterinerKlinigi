@@ -21,4 +21,20 @@ public class KlinikCalismaSaati
     // İşaretliyse klinik o gün hiç açılmaz, saatler dikkate alınmaz.
     [Display(Name = "Bu gün kapalı")]
     public bool KapaliMi { get; set; }
+
+    // Verilen aralıkta klinik açıksa null, değilse nedenini döner.
+    public string? KapaliNedeni(TimeOnly baslangic, TimeOnly bitis)
+    {
+        if (KapaliMi)
+        {
+            return $"Klinik {Gunler.Ad(Gun)} günü kapalıdır.";
+        }
+
+        if (baslangic < Acilis || bitis > Kapanis)
+        {
+            return $"Klinik {Gunler.Ad(Gun)} günü {Acilis:HH:mm} - {Kapanis:HH:mm} arasında açıktır.";
+        }
+
+        return null;
+    }
 }
