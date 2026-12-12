@@ -1,0 +1,18 @@
+@model HayvanFormModel
+@{
+    ViewData["Title"] = "Hayvanı Düzenle";
+}
+
+<h1>Hayvanı Düzenle</h1>
+
+@* Dosya gönderebilmek için enctype gerekli. *@
+<form asp-action="Edit" method="post" enctype="multipart/form-data" class="col-md-6">
+    <partial name="_Form" />
+    <button type="submit" class="btn btn-primary">Kaydet</button>
+    <a asp-action="Details" asp-route-id="@ViewContext.RouteData.Values["id"]" class="btn btn-secondary">Vazgeç</a>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script src="~/js/hayvan-form.js" asp-append-version="true"></script>
+}

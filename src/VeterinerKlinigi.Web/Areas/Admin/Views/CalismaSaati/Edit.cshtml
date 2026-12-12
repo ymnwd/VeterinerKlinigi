@@ -1,0 +1,35 @@
+@model KlinikCalismaSaati
+@{
+    ViewData["Title"] = "Çalışma Saatini Düzenle";
+}
+
+<h1>Çalışma Saatini Düzenle: @Gunler.Ad(Model.Gun)</h1>
+
+<form asp-action="Edit" method="post" class="col-md-6">
+    <div asp-validation-summary="ModelOnly" class="text-danger" role="alert"></div>
+    @* Sadece başlıkta göstermek için; hangi günün değişeceğini adresteki id belirler. *@
+    <input type="hidden" asp-for="Gun" />
+
+    <div class="mb-3">
+        <label asp-for="Acilis" class="form-label"></label>
+        <input asp-for="Acilis" type="time" asp-format="{0:HH:mm}" class="form-control" />
+        <span asp-validation-for="Acilis" class="text-danger"></span>
+    </div>
+    <div class="mb-3">
+        <label asp-for="Kapanis" class="form-label"></label>
+        <input asp-for="Kapanis" type="time" asp-format="{0:HH:mm}" class="form-control"
+               data-rule-sonra="#Acilis" data-msg-sonra="Kapanış saati açılış saatinden sonra olmalıdır." />
+        <span asp-validation-for="Kapanis" class="text-danger"></span>
+    </div>
+    <div class="form-check mb-3">
+        <input asp-for="KapaliMi" class="form-check-input" />
+        <label asp-for="KapaliMi" class="form-check-label"></label>
+    </div>
+    <button type="submit" class="btn btn-primary">Kaydet</button>
+    <a asp-action="Index" class="btn btn-secondary">Listeye Dön</a>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script src="~/js/sonra.js" asp-append-version="true"></script>
+}

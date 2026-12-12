@@ -1,0 +1,17 @@
+@model AsiKaydi
+@{
+    ViewData["Title"] = "Aşıyı Düzenle";
+}
+
+<h1>Aşıyı Düzenle: @ViewBag.HayvanAdi</h1>
+
+<form asp-action="Edit" method="post" class="col-md-6">
+    <partial name="_Form" />
+    <button type="submit" class="btn btn-primary">Kaydet</button>
+    <a asp-controller="Hayvan" asp-action="Details" asp-route-id="@Model.EvcilHayvanId" class="btn btn-secondary">Vazgeç</a>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script src="~/js/sonra.js" asp-append-version="true"></script>
+}

@@ -21,6 +21,7 @@
 </div>
 <div class="mb-3">
     <label asp-for="BitisSaati" class="form-label"></label>
-    <input asp-for="BitisSaati" type="time" asp-format="{0:HH:mm}" class="form-control" />
+    <input asp-for="BitisSaati" type="time" asp-format="{0:HH:mm}" class="form-control"
+           data-rule-sonra="#BaslangicSaati" data-msg-sonra="Bitiş saati başlangıç saatinden sonra olmalıdır." />
     <span asp-validation-for="BitisSaati" class="text-danger"></span>
 </div>

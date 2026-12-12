@@ -4,13 +4,16 @@ using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
 using VeterinerKlinigi.Web.Data;
 using VeterinerKlinigi.Web.Models;
+using VeterinerKlinigi.Web.Services;
 
 namespace VeterinerKlinigi.Web.Areas.Admin.Controllers;
 
 // Veterinerlerin haftalık çalışma saatlerini yönetir.
 [Area("Admin")]
 [Authorize(Roles = Roller.Admin)]
-public class MusaitlikController(ApplicationDbContext db) : Controller
+public class MusaitlikController(
+    ApplicationDbContext db,
+    ICalismaSaatiService calismaSaatiServisi) : Controller
 {
     public async Task<IActionResult> Index()
     {
@@ -159,6 +162,15 @@ public class MusaitlikController(ApplicationDbContext db) : Controller
         if (yeni.BitisSaati <= yeni.BaslangicSaati)
         {
             ModelState.AddModelError("BitisSaati", "Bitiş saati başlangıç saatinden sonra olmalıdır.");
+            return;
+        }
+
+        // Veteriner, klinik kapalıyken müsait olamaz.
+        var kapaliNedeni = await calismaSaatiServisi.AcikMiKontrolEtAsync(
+            yeni.Gun, yeni.BaslangicSaati, yeni.BitisSaati);
+        if (kapaliNedeni != null)
+        {
+            ModelState.AddModelError(string.Empty, kapaliNedeni);
             return;
         }
 

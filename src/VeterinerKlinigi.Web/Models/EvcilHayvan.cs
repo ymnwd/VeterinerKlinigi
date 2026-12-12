@@ -41,6 +41,34 @@ public class EvcilHayvan
     public string SahipId { get; set; } = string.Empty;
     public ApplicationUser? Sahip { get; set; }
 
+    // Yaş, doğum tarihinden hesaplanır (örn: "2 yıl 3 ay"). Veritabanına yazılmaz.
+    [NotMapped]
+    public string Yas
+    {
+        get
+        {
+            var bugun = DateOnly.FromDateTime(DateTime.Today);
+            var ay = (bugun.Year - DogumTarihi.Year) * 12 + bugun.Month - DogumTarihi.Month;
+            // Bu ayki doğum günü henüz gelmediyse son ay dolmamıştır.
+            if (bugun.Day < DogumTarihi.Day)
+            {
+                ay--;
+            }
+
+            if (ay < 1)
+            {
+                return "1 aydan küçük";
+            }
+
+            if (ay < 12)
+            {
+                return $"{ay} ay";
+            }
+
+            return ay % 12 == 0 ? $"{ay / 12} yıl" : $"{ay / 12} yıl {ay % 12} ay";
+        }
+    }
+
     public ICollection<AsiKaydi> AsiKayitlari { get; set; } = new List<AsiKaydi>();
     public ICollection<Randevu> Randevular { get; set; } = new List<Randevu>();
 }

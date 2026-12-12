@@ -1,0 +1,76 @@
+@model EvcilHayvan
+@{
+    ViewData["Title"] = Model.Ad;
+    // Admin ve veteriner tüm hayvanlar listesine, üye kendi listesine döner.
+    var liste = User.IsInRole(Roller.Admin) || User.IsInRole(Roller.Veteriner) ? "Tumu" : "Index";
+}
+
+<h1>@Model.Ad</h1>
+
+<div class="row">
+    @if (Model.FotografYolu != null)
+    {
+        <div class="col-md-4 mb-3">
+            <img src="@Model.FotografYolu" class="img-fluid rounded" alt="@Model.Ad" />
+        </div>
+    }
+    <div class="col-md-8">
+        <dl class="row">
+            <dt class="col-sm-4">Türü</dt>
+            <dd class="col-sm-8">@Model.Tur</dd>
+            <dt class="col-sm-4">Irkı</dt>
+            <dd class="col-sm-8">@(Model.Irk ?? "-")</dd>
+            <dt class="col-sm-4">Doğum Tarihi</dt>
+            <dd class="col-sm-8">@Model.DogumTarihi.ToString("dd.MM.yyyy") (@Model.Yas)</dd>
+            <dt class="col-sm-4">Kilo</dt>
+            <dd class="col-sm-8">@Model.Kilo.ToString("0.##") kg</dd>
+            <dt class="col-sm-4">Sahibi</dt>
+            <dd class="col-sm-8">@Model.Sahip?.AdSoyad</dd>
+        </dl>
+        @if (ViewBag.Duzenleyebilir)
+        {
+            <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-primary">Düzenle</a>
+            <a asp-action="Delete" asp-route-id="@Model.Id" class="btn btn-danger">Sil</a>
+        }
+        <a asp-action="@liste" class="btn btn-secondary">Listeye Dön</a>
+    </div>
+</div>
+
+<h2 class="h4 mt-4">Aşı Geçmişi</h2>
+<p><a asp-controller="Asi" asp-action="Create" asp-route-hayvanId="@Model.Id" class="btn btn-sm btn-primary">Aşı Ekle</a></p>
+
+@if (Model.AsiKayitlari.Count == 0)
+{
+    <p class="text-muted">Henüz aşı kaydı yok.</p>
+}
+else
+{
+    <table class="table table-striped align-middle">
+        <thead>
+            <tr>
+                <th>Aşı Adı</th>
+                <th>Yapıldığı Tarih</th>
+                <th>Sonraki Doz</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+            @* En yeni aşı en üstte. *@
+            @foreach (var asi in Model.AsiKayitlari.OrderByDescending(a => a.YapildigiTarih))
+            {
+                <tr>
+                    <td>@asi.AsiAdi</td>
+                    <td>@asi.YapildigiTarih.ToString("dd.MM.yyyy")</td>
+                    <td>
+                        @(asi.SonrakiDozTarihi?.ToString("dd.MM.yyyy") ?? "-")
+                        <partial name="_DozRozeti" model="asi" />
+                    </td>
+                    <td class="text-end">
+                        <a asp-controller="Asi" asp-action="Edit" asp-route-id="@asi.Id" class="btn btn-sm btn-outline-primary">Düzenle</a>
+                        <a asp-controller="Asi" asp-action="Delete" asp-route-id="@asi.Id" class="btn btn-sm btn-outline-danger">Sil</a>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}

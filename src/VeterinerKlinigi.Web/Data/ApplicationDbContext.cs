@@ -15,10 +15,14 @@ public class ApplicationDbContext(DbContextOptions<ApplicationDbContext> options
     public DbSet<EvcilHayvan> EvcilHayvanlar => Set<EvcilHayvan>();
     public DbSet<AsiKaydi> AsiKayitlari => Set<AsiKaydi>();
     public DbSet<Randevu> Randevular => Set<Randevu>();
+    public DbSet<KlinikCalismaSaati> KlinikCalismaSaatleri => Set<KlinikCalismaSaati>();
 
     protected override void OnModelCreating(ModelBuilder builder)
     {
         base.OnModelCreating(builder);
+
+        // Her gün için en fazla bir çalışma saati kaydı olabilir.
+        builder.Entity<KlinikCalismaSaati>().HasIndex(s => s.Gun).IsUnique();
 
         // Veteriner <-> Hizmet çoka-çok: ara tablo "VeterinerHizmetleri".
         builder.Entity<Veteriner>()

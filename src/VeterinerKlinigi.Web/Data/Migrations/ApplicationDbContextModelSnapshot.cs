@@ -15,7 +15,7 @@ namespace VeterinerKlinigi.Web.Data.Migrations
         protected override void BuildModel(ModelBuilder modelBuilder)
         {
 #pragma warning disable 612, 618
-            modelBuilder.HasAnnotation("ProductVersion", "10.0.15");
+            modelBuilder.HasAnnotation("ProductVersion", "10.0.16");
 
             modelBuilder.Entity("HizmetVeteriner", b =>
                 {
@@ -324,6 +324,32 @@ namespace VeterinerKlinigi.Web.Data.Migrations
                     b.HasKey("Id");
 
                     b.ToTable("Hizmetler");
+                });
+
+            modelBuilder.Entity("VeterinerKlinigi.Web.Models.KlinikCalismaSaati", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<TimeOnly>("Acilis")
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("Gun")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<bool>("KapaliMi")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<TimeOnly>("Kapanis")
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Gun")
+                        .IsUnique();
+
+                    b.ToTable("KlinikCalismaSaatleri");
                 });
 
             modelBuilder.Entity("VeterinerKlinigi.Web.Models.Randevu", b =>

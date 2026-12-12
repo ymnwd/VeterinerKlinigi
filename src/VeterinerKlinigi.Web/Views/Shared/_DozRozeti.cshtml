@@ -1,0 +1,17 @@
+@model AsiKaydi
+@* Sonraki dozun durumunu renkli rozet olarak gösterir. *@
+@switch (Model.DozDurumu)
+{
+    case DozDurumu.Gecikti:
+        <span class="badge bg-danger">Gecikti</span>
+        break;
+    case DozDurumu.Yaklasiyor:
+        <span class="badge bg-warning text-dark">Yaklaşıyor</span>
+        break;
+    case DozDurumu.Planlandi:
+        <span class="badge bg-info text-dark">Planlandı</span>
+        break;
+    case DozDurumu.Yapildi:
+        <span class="badge bg-success">Yapıldı</span>
+        break;
+}

@@ -4,7 +4,7 @@ using VeterinerKlinigi.Web.Models;
 
 namespace VeterinerKlinigi.Web.Data;
 
-// Uygulama açılırken rolleri, admin hesabını ve örnek hizmetleri oluşturur.
+// Uygulama açılırken rolleri, admin hesabını, örnek hizmetleri ve çalışma saatlerini oluşturur.
 // Önce var mı diye bakar, bu yüzden tekrar tekrar çalışması sorun olmaz.
 public static class DbSeeder
 {
@@ -58,6 +58,22 @@ public static class DbSeeder
                 new Hizmet { Ad = "Kısırlaştırma", SureDakika = 90, Ucret = 4500 },
                 new Hizmet { Ad = "Diş temizliği", SureDakika = 45, Ucret = 2000 },
                 new Hizmet { Ad = "Tıraş ve bakım", SureDakika = 60, Ucret = 1000 });
+            await db.SaveChangesAsync();
+        }
+
+        // 5) Çalışma saatleri: her gün 09:00 - 18:00, Pazar kapalı.
+        if (!await db.KlinikCalismaSaatleri.AnyAsync())
+        {
+            foreach (var gun in Gunler.Hepsi)
+            {
+                db.KlinikCalismaSaatleri.Add(new KlinikCalismaSaati
+                {
+                    Gun = gun,
+                    Acilis = new TimeOnly(9, 0),
+                    Kapanis = new TimeOnly(18, 0),
+                    KapaliMi = gun == DayOfWeek.Sunday
+                });
+            }
             await db.SaveChangesAsync();
         }
     }

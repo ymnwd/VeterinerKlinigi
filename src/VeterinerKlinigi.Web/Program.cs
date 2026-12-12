@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using VeterinerKlinigi.Web.Data;
 using VeterinerKlinigi.Web.Models;
+using VeterinerKlinigi.Web.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -26,6 +27,14 @@ builder.Services.AddDefaultIdentity<ApplicationUser>(options =>
     })
     .AddRoles<IdentityRole>() // Rol desteği (Admin, Veteriner, Uye)
     .AddEntityFrameworkStores<ApplicationDbContext>();
+// Servis katmanı: iş kuralları burada. MVC, REST API ve MCP aynı servisleri kullanır.
+builder.Services.AddHttpContextAccessor();
+builder.Services.AddScoped<IAktifKullanici, AktifKullanici>();
+builder.Services.AddScoped<IFotografService, FotografService>();
+builder.Services.AddScoped<IEvcilHayvanService, EvcilHayvanService>();
+builder.Services.AddScoped<IAsiKaydiService, AsiKaydiService>();
+builder.Services.AddScoped<ICalismaSaatiService, CalismaSaatiService>();
+
 builder.Services.AddControllersWithViews(options =>
 {
     // Boş veya hatalı değerlerde hazır İngilizce mesajlar yerine Türkçe mesaj göster.
@@ -60,6 +69,8 @@ app.UseHttpsRedirection();
 // Tarih ve sayılar her bilgisayarda Türkçe biçimde gösterilsin.
 app.UseRequestLocalization("tr-TR");
 
+// Sonradan yüklenen fotoğraflar (wwwroot/uploads) için gerekli.
+app.UseStaticFiles();
 app.UseRouting();
 
 app.UseAuthorization();

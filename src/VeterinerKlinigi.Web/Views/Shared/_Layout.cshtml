@@ -38,6 +38,9 @@
                             <li class="nav-item">
                                 <a class="nav-link text-dark" asp-area="Admin" asp-controller="Musaitlik" asp-action="Index">Müsaitlik</a>
                             </li>
+                            <li class="nav-item">
+                                <a class="nav-link text-dark" asp-area="Admin" asp-controller="CalismaSaati" asp-action="Index">Çalışma Saatleri</a>
+                            </li>
                         }
                         @if (User.IsInRole(Roller.Veteriner))
                         {
@@ -45,10 +48,19 @@
                                 <a class="nav-link text-dark" href="#">Randevu Talepleri</a>
                             </li>
                         }
+                        @if (User.IsInRole(Roller.Admin) || User.IsInRole(Roller.Veteriner))
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link text-dark" asp-area="" asp-controller="Hayvan" asp-action="Tumu">Tüm Hayvanlar</a>
+                            </li>
+                        }
                         @if (User.IsInRole(Roller.Uye))
                         {
                             <li class="nav-item">
-                                <a class="nav-link text-dark" href="#">Hayvanlarım</a>
+                                <a class="nav-link text-dark" asp-area="" asp-controller="Hayvan" asp-action="Index">Hayvanlarım</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link text-dark" asp-area="" asp-controller="Asi" asp-action="Yaklasan">Yaklaşan Aşılar</a>
                             </li>
                         }
                     </ul>
