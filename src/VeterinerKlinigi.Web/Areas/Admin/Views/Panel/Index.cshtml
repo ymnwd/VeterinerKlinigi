@@ -1,0 +1,56 @@
+@model PanelModel
+@{
+    ViewData["Title"] = "Admin Paneli";
+}
+
+<h1>Admin Paneli</h1>
+
+<div class="row row-cols-2 row-cols-lg-5 g-3 mb-4">
+    <div class="col">
+        <div class="card h-100">
+            <div class="card-body">
+                <p class="card-text text-muted mb-1">Bekleyen Randevu</p>
+                <p class="h2">@Model.BekleyenRandevu</p>
+                <a asp-area="" asp-controller="Randevu" asp-action="Yonetim" asp-route-Durum="Bekliyor">Onayla</a>
+            </div>
+        </div>
+    </div>
+    <div class="col">
+        <div class="card h-100">
+            <div class="card-body">
+                <p class="card-text text-muted mb-1">Veteriner</p>
+                <p class="h2">@Model.Veteriner</p>
+                <a asp-controller="Veteriner" asp-action="Index">Yönet</a>
+            </div>
+        </div>
+    </div>
+    <div class="col">
+        <div class="card h-100">
+            <div class="card-body">
+                <p class="card-text text-muted mb-1">Hizmet</p>
+                <p class="h2">@Model.Hizmet</p>
+                <a asp-controller="Hizmet" asp-action="Index">Yönet</a>
+            </div>
+        </div>
+    </div>
+    <div class="col">
+        <div class="card h-100">
+            <div class="card-body">
+                <p class="card-text text-muted mb-1">Evcil Hayvan</p>
+                <p class="h2">@Model.EvcilHayvan</p>
+                <a asp-area="" asp-controller="Hayvan" asp-action="Tumu">Görüntüle</a>
+            </div>
+        </div>
+    </div>
+    <div class="col">
+        <div class="card h-100">
+            <div class="card-body">
+                <p class="card-text text-muted mb-1">Üye</p>
+                <p class="h2">@Model.Uye</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<h2 class="h4">Bugünkü Randevular</h2>
+<partial name="_RandevuTablosu" model="Model.BugunkuRandevular" />

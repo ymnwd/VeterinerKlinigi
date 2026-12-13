@@ -1,0 +1,16 @@
+@model Randevu
+@{
+    ViewData["Title"] = "Randevuyu Sil";
+}
+
+<h1>Randevuyu Sil</h1>
+<p>
+    <strong>@Model.EvcilHayvan?.Ad</strong> (@Model.EvcilHayvan?.Sahip?.AdSoyad) için
+    @Model.BaslangicZamani.ToString("dd.MM.yyyy HH:mm") tarihli
+    @Model.Hizmet?.Ad randevusu kalıcı olarak silinecek. Emin misiniz?
+</p>
+
+<form asp-action="Delete" asp-route-id="@Model.Id" method="post">
+    <button type="submit" class="btn btn-danger">Sil</button>
+    <a asp-action="Details" asp-route-id="@Model.Id" class="btn btn-secondary">Vazgeç</a>
+</form>

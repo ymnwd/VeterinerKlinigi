@@ -1,0 +1,29 @@
+@model MuayeneFormModel
+@{
+    ViewData["Title"] = "Muayene";
+    var randevu = (Randevu)ViewBag.Randevu;
+}
+
+<h1>Muayene</h1>
+<p>
+    <strong>@randevu.EvcilHayvan?.Ad</strong> (@randevu.EvcilHayvan?.Sahip?.AdSoyad),
+    @randevu.Hizmet?.Ad, @randevu.BaslangicZamani.ToString("dd.MM.yyyy HH:mm"), @randevu.Veteriner?.AdSoyad
+</p>
+@if (randevu.Durum == RandevuDurumu.Onaylandi)
+{
+    <p class="text-muted">Kaydettiğinizde randevu "Tamamlandı" olur.</p>
+}
+
+<form asp-action="Muayene" method="post" class="col-md-6">
+    <div class="mb-3">
+        <label asp-for="MuayeneNotu" class="form-label"></label>
+        <textarea asp-for="MuayeneNotu" class="form-control" rows="5"></textarea>
+        <span asp-validation-for="MuayeneNotu" class="text-danger"></span>
+    </div>
+    <button type="submit" class="btn btn-success">Kaydet</button>
+    <a asp-action="Details" asp-route-id="@randevu.Id" class="btn btn-secondary">Vazgeç</a>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

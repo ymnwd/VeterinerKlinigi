@@ -1,0 +1,58 @@
+@model List<Randevu>
+@{
+    var adminMi = User.IsInRole(Roller.Admin);
+    var filtre = (RandevuFiltre)ViewBag.Filtre;
+    ViewData["Title"] = adminMi ? "Tüm Randevular" : "Hasta Randevuları";
+}
+
+<h1>@ViewData["Title"]</h1>
+
+@if (ViewBag.KayitYok)
+{
+    <div class="alert alert-warning">
+        Hesabınız henüz bir veteriner kaydına bağlı değil. Lütfen yöneticiyle iletişime geçin.
+    </div>
+}
+
+@if (adminMi)
+{
+    <p><a asp-action="Create" class="btn btn-primary">Randevu Ekle</a></p>
+}
+
+@* method="get": seçilen filtreler adres çubuğunda görünür. *@
+<form method="get" class="row g-2 mb-3 align-items-end">
+    <div class="col-auto">
+        <label for="durum" class="form-label">Durum</label>
+        <select id="durum" name="Durum" class="form-select">
+            <option value="">Hepsi</option>
+            <option value="Bekliyor" selected="@(filtre.Durum == RandevuDurumu.Bekliyor)">Bekliyor</option>
+            <option value="Onaylandi" selected="@(filtre.Durum == RandevuDurumu.Onaylandi)">Onaylandı</option>
+            <option value="Reddedildi" selected="@(filtre.Durum == RandevuDurumu.Reddedildi)">Reddedildi</option>
+            <option value="Tamamlandi" selected="@(filtre.Durum == RandevuDurumu.Tamamlandi)">Tamamlandı</option>
+            <option value="IptalEdildi" selected="@(filtre.Durum == RandevuDurumu.IptalEdildi)">İptal Edildi</option>
+        </select>
+    </div>
+    @if (adminMi)
+    {
+        <div class="col-auto">
+            <label for="veteriner" class="form-label">Veteriner</label>
+            <select id="veteriner" name="VeterinerId" class="form-select">
+                <option value="">Hepsi</option>
+                @foreach (var veteriner in (List<SelectListItem>)ViewBag.Veterinerler)
+                {
+                    <option value="@veteriner.Value" selected="@(veteriner.Value == filtre.VeterinerId?.ToString())">@veteriner.Text</option>
+                }
+            </select>
+        </div>
+    }
+    <div class="col-auto">
+        <label for="tarih" class="form-label">Tarih</label>
+        <input id="tarih" name="Tarih" type="date" class="form-control" value="@filtre.Tarih?.ToString("yyyy-MM-dd")" />
+    </div>
+    <div class="col-auto">
+        <button type="submit" class="btn btn-primary">Filtrele</button>
+        <a asp-action="Yonetim" class="btn btn-secondary">Temizle</a>
+    </div>
+</form>
+
+<partial name="_RandevuTablosu" model="Model" />

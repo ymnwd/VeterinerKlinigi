@@ -20,13 +20,31 @@
     <dd class="col-sm-9">@Model.Ucret.ToString("N2") TL</dd>
     <dt class="col-sm-3">Veteriner</dt>
     <dd class="col-sm-9">@Model.Veteriner?.AdSoyad</dd>
-    @if (Model.MuayeneNotu != null)
+    @if (Model.RedNedeni != null)
+    {
+        <dt class="col-sm-3">Ret Nedeni</dt>
+        <dd class="col-sm-9 metin">@Model.RedNedeni</dd>
+    }
+    @if (Model.Durum == RandevuDurumu.Tamamlandi)
     {
         <dt class="col-sm-3">Muayene Notu</dt>
-        <dd class="col-sm-9">@Model.MuayeneNotu</dd>
+        <dd class="col-sm-9 metin">@(Model.MuayeneNotu ?? "-")</dd>
     }
 </dl>
 
+@if (ViewBag.Onaylayabilir)
+{
+    <form asp-action="Onayla" asp-route-id="@Model.Id" method="post" class="d-inline">
+        <button type="submit" class="btn btn-success">Onayla</button>
+    </form>
+    <a asp-action="Reddet" asp-route-id="@Model.Id" class="btn btn-outline-danger">Reddet</a>
+}
+@if (ViewBag.MuayeneGirebilir)
+{
+    <a asp-action="Muayene" asp-route-id="@Model.Id" class="btn btn-success">
+        @(Model.Durum == RandevuDurumu.Tamamlandi ? "Muayene Notunu Düzenle" : "Randevuyu Tamamla")
+    </a>
+}
 @if (ViewBag.Duzenleyebilir)
 {
     <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-primary">Düzenle</a>
@@ -35,9 +53,13 @@
 {
     <a asp-action="Iptal" asp-route-id="@Model.Id" class="btn btn-danger">İptal Et</a>
 }
-@if (User.IsInRole(Roller.Admin))
+@if (User.IsInRole(Roller.Admin) && Model.Durum != RandevuDurumu.Tamamlandi)
 {
-    <a asp-action="Tumu" class="btn btn-secondary">Listeye Dön</a>
+    <a asp-action="Delete" asp-route-id="@Model.Id" class="btn btn-outline-danger">Sil</a>
+}
+@if (User.IsInRole(Roller.Admin) || User.IsInRole(Roller.Veteriner))
+{
+    <a asp-action="Yonetim" class="btn btn-secondary">Listeye Dön</a>
 }
 else if (User.IsInRole(Roller.Uye))
 {

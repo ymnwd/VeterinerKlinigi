@@ -15,6 +15,9 @@ public class RandevuController(
     IEvcilHayvanService hayvanServisi,
     ApplicationDbContext db) : Controller
 {
+    // Onaylama, reddetme ve tamamlama yapabilen roller.
+    private const string Yoneticiler = Roller.Admin + "," + Roller.Veteriner;
+
     // Randevularım
     [Authorize(Roles = Roller.Uye)]
     public async Task<IActionResult> Index()
@@ -22,11 +25,18 @@ public class RandevuController(
         return View(await servis.BenimkilerAsync());
     }
 
-    // Tüm Randevular: admin için.
-    [Authorize(Roles = Roller.Admin)]
-    public async Task<IActionResult> Tumu()
+    // Yönetim listesi. Admin bütün randevuları, veteriner kendisine alınanları görür.
+    [Authorize(Roles = Yoneticiler)]
+    public async Task<IActionResult> Yonetim(RandevuFiltre filtre)
     {
-        return View(await servis.TumuAsync());
+        ViewBag.Filtre = filtre;
+        // Rolü olduğu halde veteriner kaydına bağlı değilse sayfada uyarı gösterilir.
+        ViewBag.KayitYok = !User.IsInRole(Roller.Admin) && !await servis.VeterinerKaydiVarMiAsync();
+        ViewBag.Veterinerler = await db.Veterinerler
+            .OrderBy(v => v.AdSoyad)
+            .Select(v => new SelectListItem(v.AdSoyad, v.Id.ToString()))
+            .ToListAsync();
+        return View(await servis.YonetilenlerAsync(filtre));
     }
 
     // Başkasının randevusu istenirse servis null döner ve 404 gösterilir.
@@ -40,6 +50,8 @@ public class RandevuController(
 
         ViewBag.Duzenleyebilir = servis.DuzenleyebilirMi(randevu);
         ViewBag.IptalEdebilir = servis.IptalEdebilirMi(randevu);
+        ViewBag.Onaylayabilir = servis.OnaylayabilirMi(randevu);
+        ViewBag.MuayeneGirebilir = servis.MuayeneGirebilirMi(randevu);
         return View(randevu);
     }
 
@@ -62,7 +74,7 @@ public class RandevuController(
             if (sonuc.Basarili)
             {
                 TempData["Mesaj"] = "Randevu talebiniz alındı, onay bekliyor.";
-                return RedirectToAction(User.IsInRole(Roller.Admin) ? nameof(Tumu) : nameof(Index));
+                return RedirectToAction(User.IsInRole(Roller.Admin) ? nameof(Yonetim) : nameof(Index));
             }
 
             ModelState.AddModelError(sonuc.Alan, sonuc.Hata!);
@@ -132,14 +144,101 @@ public class RandevuController(
     [HttpPost, ActionName("Iptal"), ValidateAntiForgeryToken]
     public async Task<IActionResult> IptalOnay(int id)
     {
-        var sonuc = await servis.IptalEtAsync(id);
+        return DetayaDon(id, await servis.IptalEtAsync(id), "Randevu iptal edildi.");
+    }
+
+    [HttpPost, ValidateAntiForgeryToken]
+    [Authorize(Roles = Yoneticiler)]
+    public async Task<IActionResult> Onayla(int id)
+    {
+        return DetayaDon(id, await servis.OnaylaAsync(id), "Randevu onaylandı.");
+    }
+
+    // Ret nedeni yazılan sayfa.
+    [Authorize(Roles = Yoneticiler)]
+    public async Task<IActionResult> Reddet(int id)
+    {
+        var randevu = await servis.GetirAsync(id);
+        if (randevu == null || !servis.OnaylayabilirMi(randevu))
+        {
+            return NotFound();
+        }
+
+        ViewBag.Randevu = randevu;
+        return View(new RedFormModel());
+    }
+
+    [HttpPost, ValidateAntiForgeryToken]
+    [Authorize(Roles = Yoneticiler)]
+    public async Task<IActionResult> Reddet(int id, RedFormModel form)
+    {
+        if (!ModelState.IsValid)
+        {
+            ViewBag.Randevu = await servis.GetirAsync(id);
+            return ViewBag.Randevu == null ? NotFound() : View(form);
+        }
+
+        return DetayaDon(id, await servis.ReddetAsync(id, form), "Randevu reddedildi.");
+    }
+
+    // Randevuyu tamamlama ve muayene notu sayfası.
+    [Authorize(Roles = Yoneticiler)]
+    public async Task<IActionResult> Muayene(int id)
+    {
+        var randevu = await servis.GetirAsync(id);
+        if (randevu == null || !servis.MuayeneGirebilirMi(randevu))
+        {
+            return NotFound();
+        }
+
+        ViewBag.Randevu = randevu;
+        return View(new MuayeneFormModel { MuayeneNotu = randevu.MuayeneNotu });
+    }
+
+    [HttpPost, ValidateAntiForgeryToken]
+    [Authorize(Roles = Yoneticiler)]
+    public async Task<IActionResult> Muayene(int id, MuayeneFormModel form)
+    {
+        if (!ModelState.IsValid)
+        {
+            ViewBag.Randevu = await servis.GetirAsync(id);
+            return ViewBag.Randevu == null ? NotFound() : View(form);
+        }
+
+        return DetayaDon(id, await servis.MuayeneKaydetAsync(id, form), "Muayene bilgileri kaydedildi.");
+    }
+
+    // Kalıcı silme sadece admin içindir. Üye silmez, iptal eder.
+    [Authorize(Roles = Roller.Admin)]
+    public async Task<IActionResult> Delete(int id)
+    {
+        var randevu = await servis.GetirAsync(id);
+        return randevu == null ? NotFound() : View(randevu);
+    }
+
+    [HttpPost, ActionName("Delete"), ValidateAntiForgeryToken]
+    [Authorize(Roles = Roller.Admin)]
+    public async Task<IActionResult> DeleteOnay(int id)
+    {
+        var sonuc = await servis.SilAsync(id);
+        if (!sonuc.Basarili)
+        {
+            return DetayaDon(id, sonuc, "");
+        }
+
+        TempData["Mesaj"] = "Randevu silindi.";
+        return RedirectToAction(nameof(Yonetim));
+    }
+
+    // Yetki yoksa 404. Değilse başarı veya hata mesajıyla detay sayfasına döner.
+    private IActionResult DetayaDon(int id, IslemSonucu sonuc, string basariMesaji)
+    {
         if (!sonuc.Bulundu)
         {
             return NotFound();
         }
 
-        // Bu arada durumu değişmişse iptal edilemez, nedeni detay sayfasında gösterilir.
-        TempData[sonuc.Basarili ? "Mesaj" : "Hata"] = sonuc.Hata ?? "Randevu iptal edildi.";
+        TempData[sonuc.Basarili ? "Mesaj" : "Hata"] = sonuc.Hata ?? basariMesaji;
         return RedirectToAction(nameof(Details), new { id });
     }
 

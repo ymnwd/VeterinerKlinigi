@@ -78,10 +78,10 @@ app.UseAuthorization();
 
 app.MapStaticAssets();
 
-// Yönetim sayfaları: /Admin/Hizmet, /Admin/Veteriner, /Admin/Musaitlik
+// Yönetim sayfaları: /Admin (panel), /Admin/Hizmet, /Admin/Veteriner, /Admin/Musaitlik
 app.MapControllerRoute(
     name: "areas",
-    pattern: "{area:exists}/{controller=Hizmet}/{action=Index}/{id?}")
+    pattern: "{area:exists}/{controller=Panel}/{action=Index}/{id?}")
     .WithStaticAssets();
 
 app.MapControllerRoute(

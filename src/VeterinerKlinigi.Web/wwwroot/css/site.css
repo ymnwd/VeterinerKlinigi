@@ -35,3 +35,9 @@ body {
   height: 200px;
   object-fit: cover;
 }
+
+/* Not alanlarında satır sonları korunsun, uzun kelimeler taşmasın. */
+.metin {
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}

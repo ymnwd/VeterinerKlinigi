@@ -78,3 +78,37 @@ else
         </tbody>
     </table>
 }
+
+<h2 class="h4 mt-4">Muayene Geçmişi</h2>
+@{
+    // Tamamlanan randevular, en yenisi en üstte.
+    var muayeneler = (List<Randevu>)ViewBag.Muayeneler;
+}
+@if (muayeneler.Count == 0)
+{
+    <p class="text-muted">Henüz tamamlanmış muayene yok.</p>
+}
+else
+{
+    <table class="table table-striped">
+        <thead>
+            <tr>
+                <th>Tarih</th>
+                <th>Hizmet</th>
+                <th>Veteriner</th>
+                <th>Muayene Notu</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var muayene in muayeneler)
+            {
+                <tr>
+                    <td>@muayene.BaslangicZamani.ToString("dd.MM.yyyy")</td>
+                    <td>@muayene.Hizmet?.Ad</td>
+                    <td>@muayene.Veteriner?.AdSoyad</td>
+                    <td class="metin">@(muayene.MuayeneNotu ?? "-")</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}

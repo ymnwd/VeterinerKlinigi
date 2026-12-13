@@ -1,8 +1,104 @@
-﻿@{
-    ViewData["Title"] = "Home Page";
+@model AnaSayfaModel
+@{
+    ViewData["Title"] = "Ana Sayfa";
+    var girisYapti = User.Identity?.IsAuthenticated ?? false;
 }
 
-<div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
+<h1>Veteriner Kliniği</h1>
+
+@if (!girisYapti)
+{
+    <p>Evcil hayvanınızı kaydedin, aşılarını takip edin ve kolayca randevu alın.</p>
+    <p>
+        <a asp-area="Identity" asp-page="/Account/Register" class="btn btn-primary">Üye Ol</a>
+        <a asp-area="Identity" asp-page="/Account/Login" class="btn btn-outline-primary">Giriş</a>
+    </p>
+}
+
+@if (User.IsInRole(Roller.Veteriner))
+{
+    <h2 class="h4 mt-4">Bugünkü Hasta Randevuları</h2>
+    <p>
+        Onay bekleyen randevu: <strong>@Model.BekleyenRandevu</strong>
+        <a asp-controller="Randevu" asp-action="Yonetim" asp-route-Durum="Bekliyor" class="btn btn-sm btn-primary ms-2">Görüntüle</a>
+    </p>
+    <partial name="_RandevuTablosu" model="Model.BugunkuRandevular" />
+}
+
+@if (User.IsInRole(Roller.Uye))
+{
+    <div class="row g-3 mt-2">
+        <div class="col-md-6">
+            <div class="card h-100">
+                <div class="card-body">
+                    <h2 class="card-title h5">Yaklaşan Randevularım</h2>
+                    @if (Model.YaklasanRandevular.Count == 0)
+                    {
+                        <p class="text-muted">Yaklaşan randevunuz yok.</p>
+                    }
+                    <ul class="list-unstyled">
+                        @foreach (var randevu in Model.YaklasanRandevular)
+                        {
+                            <li class="mb-1">
+                                <a asp-controller="Randevu" asp-action="Details" asp-route-id="@randevu.Id">@randevu.BaslangicZamani.ToString("dd.MM.yyyy HH:mm")</a>
+                                @randevu.EvcilHayvan?.Ad, @randevu.Hizmet?.Ad
+                                <partial name="_RandevuDurumu" model="randevu.Durum" />
+                            </li>
+                        }
+                    </ul>
+                    <a asp-controller="Randevu" asp-action="Create" class="btn btn-sm btn-primary">Randevu Al</a>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="card h-100">
+                <div class="card-body">
+                    <h2 class="card-title h5">Yaklaşan Aşılar</h2>
+                    @if (Model.YaklasanAsilar.Count == 0)
+                    {
+                        <p class="text-muted">Bekleyen aşı yok.</p>
+                    }
+                    <ul class="list-unstyled">
+                        @foreach (var asi in Model.YaklasanAsilar)
+                        {
+                            <li class="mb-1">
+                                @asi.SonrakiDozTarihi?.ToString("dd.MM.yyyy")
+                                <a asp-controller="Hayvan" asp-action="Details" asp-route-id="@asi.EvcilHayvanId">@asi.EvcilHayvan?.Ad</a>, @asi.AsiAdi
+                                <partial name="_DozRozeti" model="asi" />
+                            </li>
+                        }
+                    </ul>
+                    <a asp-controller="Asi" asp-action="Yaklasan" class="btn btn-sm btn-outline-primary">Hepsini Gör</a>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+<div class="row g-3 mt-2">
+    <div class="col-md-6">
+        <h2 class="h4">Hizmetlerimiz</h2>
+        <table class="table">
+            @foreach (var hizmet in Model.Hizmetler)
+            {
+                <tr>
+                    <td>@hizmet.Ad</td>
+                    <td>@hizmet.SureDakika dk</td>
+                    <td class="text-end">@hizmet.Ucret.ToString("N2") TL</td>
+                </tr>
+            }
+        </table>
+    </div>
+    <div class="col-md-6">
+        <h2 class="h4">Çalışma Saatlerimiz</h2>
+        <table class="table">
+            @foreach (var saat in Model.CalismaSaatleri)
+            {
+                <tr>
+                    <td>@Gunler.Ad(saat.Gun)</td>
+                    <td class="text-end">@(saat.KapaliMi ? "Kapalı" : $"{saat.Acilis:HH:mm} - {saat.Kapanis:HH:mm}")</td>
+                </tr>
+            }
+        </table>
+    </div>
 </div>

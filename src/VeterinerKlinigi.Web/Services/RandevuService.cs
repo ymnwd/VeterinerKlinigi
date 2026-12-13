@@ -1,5 +1,6 @@
 using System.Data;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Storage;
 using VeterinerKlinigi.Web.Data;
 using VeterinerKlinigi.Web.Models;
 
@@ -44,6 +45,27 @@ public class RandevuService(
             && randevu.BaslangicZamani > DateTime.Now;
     }
 
+    public bool OnaylayabilirMi(Randevu randevu)
+    {
+        return YonetebilirMi(randevu)
+            && randevu.Durum == RandevuDurumu.Bekliyor;
+    }
+
+    // Onaylanmış randevu, saati gelince tamamlanır. Tamamlanmış olanın notu düzeltilebilir.
+    public bool MuayeneGirebilirMi(Randevu randevu)
+    {
+        return YonetebilirMi(randevu)
+            && (randevu.Durum == RandevuDurumu.Tamamlandi
+                || (randevu.Durum == RandevuDurumu.Onaylandi && randevu.BaslangicZamani <= DateTime.Now));
+    }
+
+    // Admin bütün randevuları, veteriner sadece kendisine alınanları yönetir.
+    private bool YonetebilirMi(Randevu randevu)
+    {
+        return kullanici.AdminMi
+            || (kullanici.Id != null && randevu.Veteriner!.KullaniciId == kullanici.Id);
+    }
+
     public Task<List<Randevu>> BenimkilerAsync()
     {
         var kullaniciId = kullanici.Id;
@@ -53,9 +75,88 @@ public class RandevuService(
             .ToListAsync();
     }
 
-    public Task<List<Randevu>> TumuAsync()
+    public Task<List<Randevu>> YonetilenlerAsync(RandevuFiltre filtre)
     {
-        return Bilgileriyle(Gorunenler())
+        var sorgu = Bilgileriyle(Yonetilenler());
+
+        // Sadece doldurulan filtreler sorguya eklenir.
+        if (filtre.Durum != null)
+        {
+            sorgu = sorgu.Where(r => r.Durum == filtre.Durum);
+        }
+
+        if (filtre.VeterinerId != null)
+        {
+            sorgu = sorgu.Where(r => r.VeterinerId == filtre.VeterinerId);
+        }
+
+        if (filtre.Tarih != null)
+        {
+            var gunBasi = filtre.Tarih.Value.ToDateTime(TimeOnly.MinValue);
+            var gunSonu = gunBasi.AddDays(1);
+            sorgu = sorgu.Where(r => r.BaslangicZamani >= gunBasi && r.BaslangicZamani < gunSonu);
+        }
+
+        return sorgu.OrderByDescending(r => r.BaslangicZamani).ToListAsync();
+    }
+
+    // Her durumda kaç randevu olduğunu sayar (LINQ GroupBy).
+    public Task<Dictionary<RandevuDurumu, int>> DurumSayilariAsync()
+    {
+        return Yonetilenler()
+            .GroupBy(r => r.Durum)
+            .Select(g => new { Durum = g.Key, Sayi = g.Count() })
+            .ToDictionaryAsync(x => x.Durum, x => x.Sayi);
+    }
+
+    public Task<List<Randevu>> YaklasanlarimAsync()
+    {
+        var kullaniciId = kullanici.Id;
+        var simdi = DateTime.Now;
+        return Bilgileriyle(db.Randevular)
+            .Where(r => r.EvcilHayvan!.SahipId == kullaniciId && r.BaslangicZamani > simdi
+                && (r.Durum == RandevuDurumu.Bekliyor || r.Durum == RandevuDurumu.Onaylandi))
+            .OrderBy(r => r.BaslangicZamani)
+            .ToListAsync();
+    }
+
+    public Task<List<Randevu>> BugunkulerAsync()
+    {
+        var bugun = DateTime.Today;
+        var yarin = bugun.AddDays(1);
+        return Bilgileriyle(Yonetilenler())
+            .Where(r => r.BaslangicZamani >= bugun && r.BaslangicZamani < yarin
+                && r.Durum != RandevuDurumu.Reddedildi && r.Durum != RandevuDurumu.IptalEdildi)
+            .OrderBy(r => r.BaslangicZamani)
+            .ToListAsync();
+    }
+
+    public Task<bool> VeterinerKaydiVarMiAsync()
+    {
+        var kullaniciId = kullanici.Id;
+        return db.Veterinerler.AnyAsync(v => kullaniciId != null && v.KullaniciId == kullaniciId);
+    }
+
+    private IQueryable<Randevu> Yonetilenler()
+    {
+        if (kullanici.AdminMi)
+        {
+            return db.Randevular;
+        }
+
+        var kullaniciId = kullanici.Id;
+        return db.Randevular.Where(r => kullaniciId != null && r.Veteriner!.KullaniciId == kullaniciId);
+    }
+
+    // Hayvanı görebilen herkes muayene geçmişini de görür.
+    public Task<List<Randevu>> MuayeneGecmisiAsync(int hayvanId)
+    {
+        return hayvanServisi.Gorunenler()
+            .Where(h => h.Id == hayvanId)
+            .SelectMany(h => h.Randevular)
+            .Include(r => r.Hizmet)
+            .Include(r => r.Veteriner)
+            .Where(r => r.Durum == RandevuDurumu.Tamamlandi)
             .OrderByDescending(r => r.BaslangicZamani)
             .ToListAsync();
     }
@@ -124,56 +225,187 @@ public class RandevuService(
         return sonuc;
     }
 
-    public Task<IslemSonucu> OlusturAsync(RandevuFormModel form)
+    public async Task<IslemSonucu> OlusturAsync(RandevuFormModel form)
     {
+        await using var islem = await IslemBaslatAsync();
+
         // Yeni randevu her zaman "Bekliyor" durumunda başlar.
         var randevu = new Randevu { Durum = RandevuDurumu.Bekliyor };
+        var hata = await FormuUygulaAsync(randevu, form);
+        if (hata != null)
+        {
+            return hata;
+        }
+
         db.Randevular.Add(randevu);
-        return KontrolEtVeKaydetAsync(randevu, form);
-    }
-
-    public async Task<IslemSonucu> GuncelleAsync(int id, RandevuFormModel form)
-    {
-        var randevu = await GetirAsync(id);
-        if (randevu == null || !hayvanServisi.DuzenleyebilirMi(randevu.EvcilHayvan!))
-        {
-            return IslemSonucu.Bulunamadi;
-        }
-
-        if (!DuzenleyebilirMi(randevu))
-        {
-            return IslemSonucu.Hatali("Sadece bekleyen randevular değiştirilebilir.");
-        }
-
-        return await KontrolEtVeKaydetAsync(randevu, form);
-    }
-
-    public async Task<IslemSonucu> IptalEtAsync(int id)
-    {
-        var randevu = await GetirAsync(id);
-        if (randevu == null || !hayvanServisi.DuzenleyebilirMi(randevu.EvcilHayvan!))
-        {
-            return IslemSonucu.Bulunamadi;
-        }
-
-        if (!IptalEdebilirMi(randevu))
-        {
-            return IslemSonucu.Hatali("Bu randevu artık iptal edilemez.");
-        }
-
-        // Kayıt silinmez, sadece durumu değişir. Böylece geçmiş korunur.
-        randevu.Durum = RandevuDurumu.IptalEdildi;
         await db.SaveChangesAsync();
+        await islem.CommitAsync();
         return IslemSonucu.Tamam;
     }
 
-    // Ekleme ve güncellemenin ortak kısmı: kuralları kontrol eder, uygunsa kaydeder.
-    private async Task<IslemSonucu> KontrolEtVeKaydetAsync(Randevu randevu, RandevuFormModel form)
+    public Task<IslemSonucu> GuncelleAsync(int id, RandevuFormModel form)
     {
-        // Kontrol ile kayıt arasında başka biri aynı saati alamasın diye
-        // ikisini tek bir işlemde (transaction) yapıyoruz.
-        await using var islem = await db.Database.BeginTransactionAsync(IsolationLevel.Serializable);
+        return DegistirAsync(id, async randevu =>
+        {
+            if (!hayvanServisi.DuzenleyebilirMi(randevu.EvcilHayvan!))
+            {
+                return IslemSonucu.Bulunamadi;
+            }
 
+            if (!DuzenleyebilirMi(randevu))
+            {
+                return IslemSonucu.Hatali("Sadece bekleyen randevular değiştirilebilir.");
+            }
+
+            return await FormuUygulaAsync(randevu, form);
+        });
+    }
+
+    public Task<IslemSonucu> IptalEtAsync(int id)
+    {
+        return DegistirAsync(id, randevu =>
+        {
+            if (!hayvanServisi.DuzenleyebilirMi(randevu.EvcilHayvan!))
+            {
+                return Sonuc(IslemSonucu.Bulunamadi);
+            }
+
+            if (!IptalEdebilirMi(randevu))
+            {
+                return Sonuc(IslemSonucu.Hatali("Bu randevu artık iptal edilemez."));
+            }
+
+            // Kayıt silinmez, sadece durumu değişir. Böylece geçmiş korunur.
+            randevu.Durum = RandevuDurumu.IptalEdildi;
+            return Sonuc(null);
+        });
+    }
+
+    public Task<IslemSonucu> OnaylaAsync(int id)
+    {
+        return DegistirAsync(id, randevu =>
+        {
+            var hata = OnayYetkisiniKontrolEt(randevu);
+            if (hata == null && randevu.BaslangicZamani <= DateTime.Now)
+            {
+                hata = IslemSonucu.Hatali("Saati geçmiş bir randevu onaylanamaz.");
+            }
+
+            if (hata == null)
+            {
+                randevu.Durum = RandevuDurumu.Onaylandi;
+            }
+
+            return Sonuc(hata);
+        });
+    }
+
+    public Task<IslemSonucu> ReddetAsync(int id, RedFormModel form)
+    {
+        return DegistirAsync(id, randevu =>
+        {
+            var hata = OnayYetkisiniKontrolEt(randevu);
+            if (hata == null)
+            {
+                randevu.Durum = RandevuDurumu.Reddedildi;
+                randevu.RedNedeni = form.RedNedeni;
+            }
+
+            return Sonuc(hata);
+        });
+    }
+
+    // Onaylama ve reddetmede ortak kontrol. Sorun yoksa null döner.
+    private IslemSonucu? OnayYetkisiniKontrolEt(Randevu randevu)
+    {
+        if (!YonetebilirMi(randevu))
+        {
+            return IslemSonucu.Bulunamadi;
+        }
+
+        return OnaylayabilirMi(randevu)
+            ? null
+            : IslemSonucu.Hatali("Sadece bekleyen randevular onaylanabilir veya reddedilebilir.");
+    }
+
+    // Randevuyu tamamlandı yapar ve muayene notunu kaydeder.
+    public Task<IslemSonucu> MuayeneKaydetAsync(int id, MuayeneFormModel form)
+    {
+        return DegistirAsync(id, randevu =>
+        {
+            if (!YonetebilirMi(randevu))
+            {
+                return Sonuc(IslemSonucu.Bulunamadi);
+            }
+
+            if (!MuayeneGirebilirMi(randevu))
+            {
+                return Sonuc(IslemSonucu.Hatali("Sadece onaylanmış ve saati gelmiş randevular tamamlanabilir."));
+            }
+
+            randevu.Durum = RandevuDurumu.Tamamlandi;
+            randevu.MuayeneNotu = form.MuayeneNotu;
+            return Sonuc(null);
+        });
+    }
+
+    // Kalıcı silme: sadece admin.
+    public Task<IslemSonucu> SilAsync(int id)
+    {
+        return DegistirAsync(id, randevu =>
+        {
+            if (!kullanici.AdminMi)
+            {
+                return Sonuc(IslemSonucu.Bulunamadi);
+            }
+
+            if (randevu.Durum == RandevuDurumu.Tamamlandi)
+            {
+                return Sonuc(IslemSonucu.Hatali("Tamamlanan randevu hayvanın muayene geçmişidir, silinemez."));
+            }
+
+            db.Randevular.Remove(randevu);
+            return Sonuc(null);
+        });
+    }
+
+    // Mevcut randevuda yapılan bütün değişikliklerin ortak yolu:
+    // randevuyu bul, "degisiklik" adımını çalıştır, hata yoksa kaydet.
+    private async Task<IslemSonucu> DegistirAsync(int id, Func<Randevu, Task<IslemSonucu?>> degisiklik)
+    {
+        await using var islem = await IslemBaslatAsync();
+        var randevu = await GetirAsync(id);
+        if (randevu == null)
+        {
+            return IslemSonucu.Bulunamadi;
+        }
+
+        // Bu arada başkası durumu değiştirmiş olabilir (örn: üye iptal etti), son halini oku.
+        await db.Entry(randevu).ReloadAsync();
+        var hata = await degisiklik(randevu);
+        if (hata != null)
+        {
+            return hata;
+        }
+
+        await db.SaveChangesAsync();
+        await islem.CommitAsync();
+        return IslemSonucu.Tamam;
+    }
+
+    // İçinde await olmayan adımların sonucunu Task'a çevirir.
+    private static Task<IslemSonucu?> Sonuc(IslemSonucu? sonuc) => Task.FromResult(sonuc);
+
+    // Transaction: kontrol ile kayıt arasında başka biri aynı saati alamaz
+    // veya aynı randevuyu değiştiremez. Diğer istek sırasını bekler.
+    private Task<IDbContextTransaction> IslemBaslatAsync()
+    {
+        return db.Database.BeginTransactionAsync(IsolationLevel.Serializable);
+    }
+
+    // Formu kontrol eder, uygunsa değerleri randevuya yazar. Hata yoksa null döner.
+    private async Task<IslemSonucu?> FormuUygulaAsync(Randevu randevu, RandevuFormModel form)
+    {
         var hayvan = await hayvanServisi.GetirAsync(form.EvcilHayvanId ?? 0);
         if (hayvan == null || !hayvanServisi.DuzenleyebilirMi(hayvan))
         {
@@ -226,9 +458,7 @@ public class RandevuService(
         // Süre ve ücret o anki hizmetten kopyalanır.
         randevu.SureDakika = hizmet.SureDakika;
         randevu.Ucret = hizmet.Ucret;
-        await db.SaveChangesAsync();
-        await islem.CommitAsync();
-        return IslemSonucu.Tamam;
+        return null;
     }
 
     // UYGUNLUK KURALI: veteriner bu saatte uygunsa null, değilse nedenini döner.

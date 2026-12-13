@@ -37,6 +37,11 @@ public class Randevu
     [Display(Name = "Muayene Notu")]
     public string? MuayeneNotu { get; set; }
 
+    // Randevu reddedildiyse nedeni (isteğe bağlı). Üye detay sayfasında görür.
+    [StringLength(500)]
+    [Display(Name = "Ret Nedeni")]
+    public string? RedNedeni { get; set; }
+
     public DateTime OlusturulmaZamani { get; set; } = DateTime.UtcNow;
 
     // Çakışma hesabında kullanılır: randevunun bittiği an.

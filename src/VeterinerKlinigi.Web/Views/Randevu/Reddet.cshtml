@@ -1,0 +1,25 @@
+@model RedFormModel
+@{
+    ViewData["Title"] = "Randevuyu Reddet";
+    var randevu = (Randevu)ViewBag.Randevu;
+}
+
+<h1>Randevuyu Reddet</h1>
+<p>
+    <strong>@randevu.EvcilHayvan?.Ad</strong> (@randevu.EvcilHayvan?.Sahip?.AdSoyad),
+    @randevu.Hizmet?.Ad, @randevu.BaslangicZamani.ToString("dd.MM.yyyy HH:mm"), @randevu.Veteriner?.AdSoyad
+</p>
+
+<form asp-action="Reddet" method="post" class="col-md-6">
+    <div class="mb-3">
+        <label asp-for="RedNedeni" class="form-label"></label>
+        <textarea asp-for="RedNedeni" class="form-control" rows="5"></textarea>
+        <span asp-validation-for="RedNedeni" class="text-danger"></span>
+    </div>
+    <button type="submit" class="btn btn-danger">Reddet</button>
+    <a asp-action="Details" asp-route-id="@randevu.Id" class="btn btn-secondary">Vazgeç</a>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

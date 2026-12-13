@@ -26,29 +26,27 @@
                         <li class="nav-item">
                             <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
                         </li>
-                        @* Role göre menü: sayfalar hazır olunca linkler eklenecek. *@
+                        @* Role göre menü: herkes sadece kendi sayfalarının linklerini görür. *@
                         @if (User.IsInRole(Roller.Admin))
                         {
                             <li class="nav-item">
-                                <a class="nav-link text-dark" asp-area="Admin" asp-controller="Hizmet" asp-action="Index">Hizmetler</a>
+                                <a class="nav-link text-dark" asp-area="" asp-controller="Randevu" asp-action="Yonetim">Tüm Randevular</a>
                             </li>
-                            <li class="nav-item">
-                                <a class="nav-link text-dark" asp-area="Admin" asp-controller="Veteriner" asp-action="Index">Veterinerler</a>
-                            </li>
-                            <li class="nav-item">
-                                <a class="nav-link text-dark" asp-area="Admin" asp-controller="Musaitlik" asp-action="Index">Müsaitlik</a>
-                            </li>
-                            <li class="nav-item">
-                                <a class="nav-link text-dark" asp-area="Admin" asp-controller="CalismaSaati" asp-action="Index">Çalışma Saatleri</a>
-                            </li>
-                            <li class="nav-item">
-                                <a class="nav-link text-dark" asp-area="" asp-controller="Randevu" asp-action="Tumu">Tüm Randevular</a>
+                            <li class="nav-item dropdown">
+                                <a class="nav-link dropdown-toggle text-dark" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">Yönetim</a>
+                                <ul class="dropdown-menu">
+                                    <li><a class="dropdown-item" asp-area="Admin" asp-controller="Panel" asp-action="Index">Panel</a></li>
+                                    <li><a class="dropdown-item" asp-area="Admin" asp-controller="Hizmet" asp-action="Index">Hizmetler</a></li>
+                                    <li><a class="dropdown-item" asp-area="Admin" asp-controller="Veteriner" asp-action="Index">Veterinerler</a></li>
+                                    <li><a class="dropdown-item" asp-area="Admin" asp-controller="Musaitlik" asp-action="Index">Müsaitlik</a></li>
+                                    <li><a class="dropdown-item" asp-area="Admin" asp-controller="CalismaSaati" asp-action="Index">Çalışma Saatleri</a></li>
+                                </ul>
                             </li>
                         }
                         @if (User.IsInRole(Roller.Veteriner))
                         {
                             <li class="nav-item">
-                                <a class="nav-link text-dark" href="#">Randevu Talepleri</a>
+                                <a class="nav-link text-dark" asp-area="" asp-controller="Randevu" asp-action="Yonetim">Hasta Randevuları</a>
                             </li>
                         }
                         @if (User.IsInRole(Roller.Admin) || User.IsInRole(Roller.Veteriner))

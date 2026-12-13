@@ -7,7 +7,9 @@ namespace VeterinerKlinigi.Web.Controllers;
 
 // Evcil hayvan sayfaları. Yetki kuralları serviste; burada sadece sonuç gösterilir.
 [Authorize]
-public class HayvanController(IEvcilHayvanService servis) : Controller
+public class HayvanController(
+    IEvcilHayvanService servis,
+    IRandevuService randevuServisi) : Controller
 {
     // Hayvanlarım: üyenin kendi hayvanları.
     [Authorize(Roles = Roller.Uye)]
@@ -33,6 +35,7 @@ public class HayvanController(IEvcilHayvanService servis) : Controller
         }
 
         ViewBag.Duzenleyebilir = servis.DuzenleyebilirMi(hayvan);
+        ViewBag.Muayeneler = await randevuServisi.MuayeneGecmisiAsync(id);
         return View(hayvan);
     }
 

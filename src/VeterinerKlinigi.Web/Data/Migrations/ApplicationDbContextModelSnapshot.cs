@@ -377,6 +377,10 @@ namespace VeterinerKlinigi.Web.Data.Migrations
                     b.Property<DateTime>("OlusturulmaZamani")
                         .HasColumnType("TEXT");
 
+                    b.Property<string>("RedNedeni")
+                        .HasMaxLength(500)
+                        .HasColumnType("TEXT");
+
                     b.Property<int>("SureDakika")
                         .HasColumnType("INTEGER");
 

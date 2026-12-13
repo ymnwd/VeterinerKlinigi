@@ -1,0 +1,45 @@
+@model List<Randevu>
+@* Yönetim listesi, admin paneli ve veteriner ana sayfasında kullanılan ortak tablo. *@
+@if (Model.Count == 0)
+{
+    <p class="text-muted">Randevu yok.</p>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table table-striped align-middle">
+            <thead>
+                <tr>
+                    <th>Tarih / Saat</th>
+                    <th>Hayvan (Sahibi)</th>
+                    <th>Hizmet</th>
+                    <th>Veteriner</th>
+                    <th>Durum</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var randevu in Model)
+                {
+                    <tr>
+                        <td>@randevu.BaslangicZamani.ToString("dd.MM.yyyy HH:mm")</td>
+                        <td>@randevu.EvcilHayvan?.Ad (@randevu.EvcilHayvan?.Sahip?.AdSoyad)</td>
+                        <td>@randevu.Hizmet?.Ad</td>
+                        <td>@randevu.Veteriner?.AdSoyad</td>
+                        <td><partial name="_RandevuDurumu" model="randevu.Durum" /></td>
+                        <td class="text-end text-nowrap">
+                            @if (randevu.Durum == RandevuDurumu.Bekliyor)
+                            {
+                                <form asp-area="" asp-controller="Randevu" asp-action="Onayla" asp-route-id="@randevu.Id" method="post" class="d-inline">
+                                    <button type="submit" class="btn btn-sm btn-success">Onayla</button>
+                                </form>
+                                <a asp-area="" asp-controller="Randevu" asp-action="Reddet" asp-route-id="@randevu.Id" class="btn btn-sm btn-outline-danger">Reddet</a>
+                            }
+                            <a asp-area="" asp-controller="Randevu" asp-action="Details" asp-route-id="@randevu.Id" class="btn btn-sm btn-outline-secondary">Detay</a>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}
