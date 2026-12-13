@@ -3,7 +3,7 @@ using VeterinerKlinigi.Web.Models;
 
 namespace VeterinerKlinigi.Web.Services;
 
-// Kullanıcı bilgisini formdan değil, giriş çerezinden (cookie) okur.
+// Kullanıcı bilgisini formdan değil, giriş çerezinden (cookie) veya API token'ından okur.
 // Bu yüzden kullanıcı kendini başkası gibi gösteremez.
 public class AktifKullanici(IHttpContextAccessor erisim) : IAktifKullanici
 {

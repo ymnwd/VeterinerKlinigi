@@ -75,9 +75,19 @@ public class RandevuService(
             .ToListAsync();
     }
 
+    public Task<List<Randevu>> ListeleAsync(RandevuFiltre filtre)
+    {
+        return Filtrele(Gorunenler(), filtre).ToListAsync();
+    }
+
     public Task<List<Randevu>> YonetilenlerAsync(RandevuFiltre filtre)
     {
-        var sorgu = Bilgileriyle(Yonetilenler());
+        return Filtrele(Yonetilenler(), filtre).ToListAsync();
+    }
+
+    private static IQueryable<Randevu> Filtrele(IQueryable<Randevu> randevular, RandevuFiltre filtre)
+    {
+        var sorgu = Bilgileriyle(randevular);
 
         // Sadece doldurulan filtreler sorguya eklenir.
         if (filtre.Durum != null)
@@ -97,7 +107,7 @@ public class RandevuService(
             sorgu = sorgu.Where(r => r.BaslangicZamani >= gunBasi && r.BaslangicZamani < gunSonu);
         }
 
-        return sorgu.OrderByDescending(r => r.BaslangicZamani).ToListAsync();
+        return sorgu.OrderByDescending(r => r.BaslangicZamani);
     }
 
     // Her durumda kaç randevu olduğunu sayar (LINQ GroupBy).
@@ -240,7 +250,7 @@ public class RandevuService(
         db.Randevular.Add(randevu);
         await db.SaveChangesAsync();
         await islem.CommitAsync();
-        return IslemSonucu.Tamam;
+        return IslemSonucu.Eklendi(randevu.Id);
     }
 
     public Task<IslemSonucu> GuncelleAsync(int id, RandevuFormModel form)

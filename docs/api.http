@@ -1,0 +1,61 @@
+# REST API örnek istekleri. Visual Studio'da isteğin üstündeki "Send request" ile çalışır.
+# Önce projeyi F5 ile çalıştırın.
+
+@adres = https://localhost:7299
+
+### Giriş: cevaptaki accessToken değerini aşağıdaki @token satırına yapıştırın
+POST {{adres}}/api/giris
+Content-Type: application/json
+
+{
+  "eposta": "uye@example.com",
+  "sifre": "sifreniz"
+}
+
+###
+@token = buraya-yapistirin
+
+### Tüm hekimler
+GET {{adres}}/api/veterinerler
+
+### Uzmanlık alanına ve hizmete göre hekimler
+GET {{adres}}/api/veterinerler?uzmanlik=cerrahi&hizmetId=1
+
+### Belirli tarihte seçilen hizmet için uygun hekimler ve boş saatleri
+GET {{adres}}/api/veterinerler/uygun?hizmetId=1&tarih=2026-12-21
+
+### Hizmetler
+GET {{adres}}/api/hizmetler
+
+### Hayvanlarım
+GET {{adres}}/api/hayvanlar
+Authorization: Bearer {{token}}
+
+### Hayvanın aşı geçmişi ve yaklaşan aşıları
+GET {{adres}}/api/hayvanlar/1/asilar
+Authorization: Bearer {{token}}
+
+### Randevular (filtreler: durum, veterinerId, tarih)
+GET {{adres}}/api/randevular?durum=Bekliyor
+Authorization: Bearer {{token}}
+
+### Randevu al (201, çakışma varsa 400 ve nedeni)
+POST {{adres}}/api/randevular
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "evcilHayvanId": 1,
+  "hizmetId": 1,
+  "veterinerId": 1,
+  "tarih": "2026-12-21",
+  "saat": "10:00"
+}
+
+### Randevuyu iptal et (204)
+DELETE {{adres}}/api/randevular/1
+Authorization: Bearer {{token}}
+
+### Hizmet türüne göre randevu sayısı ve ciro (sadece admin)
+GET {{adres}}/api/raporlar/hizmetler?baslangic=2026-12-01&bitis=2026-12-31
+Authorization: Bearer {{token}}

@@ -22,6 +22,9 @@ public interface IRandevuService
 
     Task<List<Randevu>> BenimkilerAsync();
 
+    // REST API listesi: kullanıcının görebildiği randevular.
+    Task<List<Randevu>> ListeleAsync(RandevuFiltre filtre);
+
     // Yönetim listesi. Admin: hepsi. Veteriner: kendisine alınanlar.
     Task<List<Randevu>> YonetilenlerAsync(RandevuFiltre filtre);
     Task<Dictionary<RandevuDurumu, int>> DurumSayilariAsync();

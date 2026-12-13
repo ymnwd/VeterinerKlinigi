@@ -27,6 +27,14 @@ builder.Services.AddDefaultIdentity<ApplicationUser>(options =>
     })
     .AddRoles<IdentityRole>() // Rol desteği (Admin, Veteriner, Uye)
     .AddEntityFrameworkStores<ApplicationDbContext>();
+
+// REST API iki yolla kullanılabilir: tarayıcıdaki giriş çerezi veya /api/giris adresinden alınan token.
+builder.Services.AddAuthentication().AddBearerToken(IdentityConstants.BearerScheme);
+builder.Services.AddAuthorizationBuilder()
+    .AddPolicy(Roller.ApiPolitikasi, politika => politika
+        .AddAuthenticationSchemes(IdentityConstants.ApplicationScheme, IdentityConstants.BearerScheme)
+        .RequireAuthenticatedUser());
+
 // Servis katmanı: iş kuralları burada. MVC, REST API ve MCP aynı servisleri kullanır.
 builder.Services.AddHttpContextAccessor();
 builder.Services.AddScoped<IAktifKullanici, AktifKullanici>();
@@ -35,6 +43,8 @@ builder.Services.AddScoped<IEvcilHayvanService, EvcilHayvanService>();
 builder.Services.AddScoped<IAsiKaydiService, AsiKaydiService>();
 builder.Services.AddScoped<ICalismaSaatiService, CalismaSaatiService>();
 builder.Services.AddScoped<IRandevuService, RandevuService>();
+builder.Services.AddScoped<IVeterinerService, VeterinerService>();
+builder.Services.AddScoped<IRaporService, RaporService>();
 
 builder.Services.AddControllersWithViews(options =>
 {
@@ -45,12 +55,17 @@ builder.Services.AddControllersWithViews(options =>
     mesajlar.SetValueMustBeANumberAccessor(alan => "Lütfen bir sayı girin.");
 });
 
+// Swagger: REST API adreslerini listeleyen ve denemeye yarayan sayfa (/swagger).
+builder.Services.AddSwaggerGen();
+
 var app = builder.Build();
 
 // Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())
 {
     app.UseMigrationsEndPoint();
+    app.UseSwagger();
+    app.UseSwaggerUI();
 
     // Açılışta veritabanını güncelle, sonra rolleri ve admin hesabını oluştur.
     using var scope = app.Services.CreateScope();
