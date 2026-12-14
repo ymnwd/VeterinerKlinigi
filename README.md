@@ -325,6 +325,16 @@ Parantez içindeki `hayvanId` sadece aynı adda birden fazla hayvan varsa gereki
 }
 ```
 
+Araçların bir MCP istemcisinden (MCP Inspector) çağrılması:
+
+**asi_takvimi: Pamuk adlı hayvanın aşı takvimi**
+
+![asi_takvimi: Pamuk adlı hayvanın aşı takvimi](docs/ekranlar/19-mcp-inspector.png)
+
+**randevu_olustur: "Bekliyor" durumunda yeni randevu**
+
+![randevu_olustur: "Bekliyor" durumunda yeni randevu](docs/ekranlar/20-mcp-randevu.png)
+
 MCP Inspector, VS Code ve Claude Desktop ile bağlanma adımları: [docs/mcp.md](docs/mcp.md)
 
 ## Ekran Görüntüleri
