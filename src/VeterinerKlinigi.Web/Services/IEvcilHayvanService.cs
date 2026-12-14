@@ -13,6 +13,10 @@ public interface IEvcilHayvanService
     bool DuzenleyebilirMi(EvcilHayvan hayvan);
 
     Task<List<EvcilHayvan>> BenimkilerAsync();
+
+    // Kullanıcının bu addaki hayvanları (büyük/küçük harf fark etmez).
+    Task<List<EvcilHayvan>> AdiylaBulAsync(string ad);
+
     Task<List<EvcilHayvan>> TumuAsync();
     Task<EvcilHayvan?> GetirAsync(int id);
     Task<IslemSonucu> EkleAsync(HayvanFormModel form);

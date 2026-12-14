@@ -1,6 +1,11 @@
+using System.Text.Encodings.Web;
+using System.Text.Json;
+using System.Text.Unicode;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
+using ModelContextProtocol;
 using VeterinerKlinigi.Web.Data;
+using VeterinerKlinigi.Web.Mcp;
 using VeterinerKlinigi.Web.Models;
 using VeterinerKlinigi.Web.Services;
 
@@ -55,6 +60,17 @@ builder.Services.AddControllersWithViews(options =>
     mesajlar.SetValueMustBeANumberAccessor(alan => "Lütfen bir sayı girin.");
 });
 
+// MCP sunucusu: yapay zekâ asistanları Mcp/KlinikAraclari.cs içindeki araçları çağırabilir.
+// Stateless: oturum tutulmaz, kullanıcı her istekte token'ından tanınır.
+var mcpJson = new JsonSerializerOptions(McpJsonUtilities.DefaultOptions)
+{
+    // Türkçe harfler \u015F gibi kodlarla değil, olduğu gibi gönderilsin.
+    Encoder = JavaScriptEncoder.Create(UnicodeRanges.All)
+};
+builder.Services.AddMcpServer()
+    .WithHttpTransport(ayarlar => ayarlar.Stateless = true)
+    .WithTools<KlinikAraclari>(mcpJson);
+
 // Swagger: REST API adreslerini listeleyen ve denemeye yarayan sayfa (/swagger).
 builder.Services.AddSwaggerGen();
 
@@ -103,6 +119,13 @@ app.MapControllerRoute(
     name: "default",
     pattern: "{controller=Home}/{action=Index}/{id?}")
     .WithStaticAssets();
+
+// MCP adresi: /mcp. REST API ile aynı yetki kuralı, giriş yapılmamışsa 401 döner.
+app.MapMcp("/mcp").RequireAuthorization(Roller.ApiPolitikasi);
+// Sunucu sadece POST kullanır. MCP standardına göre GET isteğine 405 dönülür.
+app.MapGet("/mcp", () => Results.StatusCode(StatusCodes.Status405MethodNotAllowed))
+    .RequireAuthorization(Roller.ApiPolitikasi)
+    .ExcludeFromDescription();
 
 app.MapRazorPages()
    .WithStaticAssets();

@@ -1,3 +1,4 @@
+using System.Globalization;
 using Microsoft.EntityFrameworkCore;
 using VeterinerKlinigi.Web.Data;
 using VeterinerKlinigi.Web.Models;
@@ -34,6 +35,16 @@ public class EvcilHayvanService(
             .Where(h => h.SahipId == kullaniciId)
             .OrderBy(h => h.Ad)
             .ToListAsync();
+    }
+
+    public async Task<List<EvcilHayvan>> AdiylaBulAsync(string ad)
+    {
+        // Karşılaştırma C# tarafında yapılır: SQLite Türkçe harfleri (İ/i, Ş/ş) eşleştiremez.
+        var turkce = CultureInfo.GetCultureInfo("tr-TR");
+        var benimkiler = await BenimkilerAsync();
+        return benimkiler
+            .Where(h => string.Compare(h.Ad.Trim(), ad.Trim(), turkce, CompareOptions.IgnoreCase) == 0)
+            .ToList();
     }
 
     public Task<List<EvcilHayvan>> TumuAsync()
