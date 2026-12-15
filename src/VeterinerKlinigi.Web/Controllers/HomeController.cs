@@ -11,6 +11,7 @@ public class HomeController(
     ApplicationDbContext db,
     IRandevuService randevuServisi,
     IAsiKaydiService asiServisi,
+    IEvcilHayvanService hayvanServisi,
     ICalismaSaatiService calismaSaatiServisi) : Controller
 {
     // Ana sayfa role göre değişir.
@@ -30,9 +31,18 @@ public class HomeController(
 
         if (User.IsInRole(Roller.Uye))
         {
+            var randevular = await randevuServisi.YaklasanlarimAsync();
+            var asilar = await asiServisi.YaklasanlarAsync();
+
+            // Üstteki özet kartlarının sayıları.
+            model.HayvanSayisi = (await hayvanServisi.BenimkilerAsync()).Count;
+            model.YaklasanRandevuSayisi = randevular.Count;
+            model.OnayBekleyenSayisi = randevular.Count(r => r.Durum == RandevuDurumu.Bekliyor);
+            model.GecikenAsiSayisi = asilar.Count(a => a.DozDurumu == DozDurumu.Gecikti);
+
             // Özet olduğu için sadece ilk 5 kayıt gösterilir.
-            model.YaklasanRandevular = (await randevuServisi.YaklasanlarimAsync()).Take(5).ToList();
-            model.YaklasanAsilar = (await asiServisi.YaklasanlarAsync()).Take(5).ToList();
+            model.YaklasanRandevular = randevular.Take(5).ToList();
+            model.YaklasanAsilar = asilar.Take(5).ToList();
         }
 
         if (User.IsInRole(Roller.Veteriner))

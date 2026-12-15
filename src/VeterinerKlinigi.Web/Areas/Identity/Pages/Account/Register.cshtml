@@ -2,40 +2,40 @@
 @model VeterinerKlinigi.Web.Areas.Identity.Pages.Account.RegisterModel
 @{
     ViewData["Title"] = "Üye Ol";
+    // Bu sayfada yan menü yoktur, kendi düzenini kullanır.
+    Layout = "/Views/Shared/_GirisLayout.cshtml";
 }
 
 <h1>Üye Ol</h1>
+<p class="text-muted mb-4">Yeni bir hesap oluşturun</p>
 
-<div class="row">
-    <div class="col-md-5">
-        <form method="post" asp-route-returnUrl="@Model.ReturnUrl">
-            @* Genel hatalar burada gösterilir. *@
-            <div asp-validation-summary="ModelOnly" class="text-danger" role="alert"></div>
+<form method="post" asp-route-returnUrl="@Model.ReturnUrl">
+    @* Genel hatalar burada gösterilir. *@
+    <div asp-validation-summary="ModelOnly" class="text-danger" role="alert"></div>
 
-            <div class="mb-3">
-                <label asp-for="Input.AdSoyad" class="form-label"></label>
-                <input asp-for="Input.AdSoyad" class="form-control" autocomplete="name" />
-                <span asp-validation-for="Input.AdSoyad" class="text-danger"></span>
-            </div>
-            <div class="mb-3">
-                <label asp-for="Input.Eposta" class="form-label"></label>
-                <input asp-for="Input.Eposta" class="form-control" autocomplete="username" />
-                <span asp-validation-for="Input.Eposta" class="text-danger"></span>
-            </div>
-            <div class="mb-3">
-                <label asp-for="Input.Sifre" class="form-label"></label>
-                <input asp-for="Input.Sifre" class="form-control" autocomplete="new-password" />
-                <span asp-validation-for="Input.Sifre" class="text-danger"></span>
-            </div>
-            <div class="mb-3">
-                <label asp-for="Input.SifreTekrar" class="form-label"></label>
-                <input asp-for="Input.SifreTekrar" class="form-control" autocomplete="new-password" />
-                <span asp-validation-for="Input.SifreTekrar" class="text-danger"></span>
-            </div>
-            <button type="submit" class="btn btn-primary w-100">Üye Ol</button>
-        </form>
+    <div class="mb-3">
+        <label asp-for="Input.AdSoyad" class="form-label"></label>
+        <input asp-for="Input.AdSoyad" class="form-control" autocomplete="name" />
+        <span asp-validation-for="Input.AdSoyad" class="text-danger"></span>
     </div>
-</div>
+    <div class="mb-3">
+        <label asp-for="Input.Eposta" class="form-label"></label>
+        <input asp-for="Input.Eposta" class="form-control" autocomplete="username" />
+        <span asp-validation-for="Input.Eposta" class="text-danger"></span>
+    </div>
+    <div class="mb-3">
+        <label asp-for="Input.Sifre" class="form-label"></label>
+        <input asp-for="Input.Sifre" class="form-control" autocomplete="new-password" />
+        <span asp-validation-for="Input.Sifre" class="text-danger"></span>
+    </div>
+    <div class="mb-3">
+        <label asp-for="Input.SifreTekrar" class="form-label"></label>
+        <input asp-for="Input.SifreTekrar" class="form-control" autocomplete="new-password" />
+        <span asp-validation-for="Input.SifreTekrar" class="text-danger"></span>
+    </div>
+    <button type="submit" class="btn btn-primary w-100 py-2 mt-2">Üye Ol</button>
+</form>
+<p class="text-center text-muted small mt-4 mb-0">Hesabınız var mı? <a asp-page="./Login" asp-route-returnUrl="@Model.ReturnUrl" class="fw-semibold">Giriş Yap</a></p>
 
 @section Scripts {
     @* Tarayıcıda (client) doğrulama için jQuery Validation. *@

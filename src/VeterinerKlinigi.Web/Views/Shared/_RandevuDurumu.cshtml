@@ -1,20 +1,20 @@
 @model RandevuDurumu
-@* Randevu durumunu renkli rozet olarak gösterir. *@
+@* Randevu durumunu renkli nokta ve yazıyla gösterir. *@
 @switch (Model)
 {
     case RandevuDurumu.Bekliyor:
-        <span class="badge bg-warning text-dark">Bekliyor</span>
+        <span class="durum durum-sari">Bekliyor</span>
         break;
     case RandevuDurumu.Onaylandi:
-        <span class="badge bg-success">Onaylandı</span>
+        <span class="durum durum-yesil">Onaylandı</span>
         break;
     case RandevuDurumu.Reddedildi:
-        <span class="badge bg-danger">Reddedildi</span>
+        <span class="durum durum-kirmizi">Reddedildi</span>
         break;
     case RandevuDurumu.Tamamlandi:
-        <span class="badge bg-primary">Tamamlandı</span>
+        <span class="durum durum-mor">Tamamlandı</span>
         break;
     case RandevuDurumu.IptalEdildi:
-        <span class="badge bg-secondary">İptal Edildi</span>
+        <span class="durum durum-kirmizi">İptal Edildi</span>
         break;
 }

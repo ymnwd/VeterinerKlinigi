@@ -3,13 +3,20 @@
     ViewData["Title"] = "Müsaitlik Ekle";
 }
 
-<h1>Müsaitlik Ekle</h1>
+<div class="vk-ust">
+    <div>
+        <h1>Müsaitlik Ekle</h1>
+        <p>Veterinerin randevu alabileceği saatler</p>
+    </div>
+</div>
 
-<form asp-action="Create" method="post" class="col-md-6">
+<form asp-action="Create" method="post" class="card vk-form">
     @* Form alanları ekleme ve düzenlemede aynı olduğu için ortak dosyada. *@
     <partial name="_Form" />
-    <button type="submit" class="btn btn-primary">Ekle</button>
-    <a asp-action="Index" class="btn btn-secondary">Listeye Dön</a>
+    <div class="vk-dugmeler">
+        <a asp-action="Index" class="btn btn-outline-secondary">Listeye Dön</a>
+        <button type="submit" class="btn btn-primary">Ekle</button>
+    </div>
 </form>
 
 @section Scripts {

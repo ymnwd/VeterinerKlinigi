@@ -3,28 +3,48 @@
     ViewData["Title"] = "Veteriner Detayı";
 }
 
-<h1>Veteriner Detayı</h1>
+<div class="vk-ust">
+    <div>
+        <h1>Veteriner Detayı</h1>
+        <p>Uzmanlık, hizmet ve müsaitlik bilgileri</p>
+    </div>
+</div>
 
-<dl class="row">
-    <dt class="col-sm-3">Ad Soyad</dt>
-    <dd class="col-sm-9">@Model.AdSoyad</dd>
-    <dt class="col-sm-3">Uzmanlık Alanları</dt>
-    <dd class="col-sm-9">@Model.UzmanlikAlanlari</dd>
-    <dt class="col-sm-3">Telefon</dt>
-    <dd class="col-sm-9">@(Model.Telefon ?? "-")</dd>
-    <dt class="col-sm-3">Kullanıcı Hesabı</dt>
-    <dd class="col-sm-9">@(Model.Kullanici?.Email ?? "-")</dd>
-    <dt class="col-sm-3">Hizmetler</dt>
-    <dd class="col-sm-9">@(Model.Hizmetler.Count == 0 ? "-" : string.Join(", ", Model.Hizmetler.Select(h => h.Ad)))</dd>
-    <dt class="col-sm-3">Müsaitlik Saatleri</dt>
-    <dd class="col-sm-9">
-        @foreach (var m in Model.Musaitlikler.OrderBy(m => Array.IndexOf(Gunler.Hepsi, m.Gun)).ThenBy(m => m.BaslangicSaati))
-        {
-            <div>@Gunler.Ad(m.Gun) @m.BaslangicSaati.ToString("HH:mm") - @m.BitisSaati.ToString("HH:mm")</div>
-        }
-        <a asp-controller="Musaitlik" asp-action="Create" asp-route-veterinerId="@Model.Id">Saat ekle</a>
-    </dd>
-</dl>
-
-<a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-primary">Düzenle</a>
-<a asp-action="Index" class="btn btn-secondary">Listeye Dön</a>
+<div class="card card-body vk-dar">
+    <dl class="vk-bilgi">
+        <div>
+            <dt>Ad Soyad</dt>
+            <dd>@Model.AdSoyad</dd>
+        </div>
+        <div>
+            <dt>Uzmanlık Alanları</dt>
+            <dd>@Model.UzmanlikAlanlari</dd>
+        </div>
+        <div>
+            <dt>Telefon</dt>
+            <dd>@(Model.Telefon ?? "-")</dd>
+        </div>
+        <div>
+            <dt>Kullanıcı Hesabı</dt>
+            <dd>@(Model.Kullanici?.Email ?? "-")</dd>
+        </div>
+        <div>
+            <dt>Hizmetler</dt>
+            <dd>@(Model.Hizmetler.Count == 0 ? "-" : string.Join(", ", Model.Hizmetler.Select(h => h.Ad)))</dd>
+        </div>
+        <div>
+            <dt>Müsaitlik Saatleri</dt>
+            <dd>
+                @foreach (var m in Model.Musaitlikler.OrderBy(m => Array.IndexOf(Gunler.Hepsi, m.Gun)).ThenBy(m => m.BaslangicSaati))
+                {
+                    <div>@Gunler.Ad(m.Gun) @m.BaslangicSaati.ToString("HH:mm") - @m.BitisSaati.ToString("HH:mm")</div>
+                }
+                <a asp-controller="Musaitlik" asp-action="Create" asp-route-veterinerId="@Model.Id">Saat ekle</a>
+            </dd>
+        </div>
+    </dl>
+    <div class="vk-dugmeler">
+        <a asp-action="Index" class="btn btn-outline-secondary">Listeye Dön</a>
+        <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-primary">Düzenle</a>
+    </div>
+</div>

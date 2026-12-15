@@ -3,14 +3,23 @@
     ViewData["Title"] = "Randevuyu İptal Et";
 }
 
-<h1>Randevuyu İptal Et</h1>
-<p>
-    <strong>@Model.EvcilHayvan?.Ad</strong> için
-    @Model.BaslangicZamani.ToString("dd.MM.yyyy HH:mm") tarihli
-    @Model.Hizmet?.Ad randevusu iptal edilecek. Emin misiniz?
-</p>
+<div class="vk-ust">
+    <div>
+        <h1>Randevuyu İptal Et</h1>
+        <p>İptal edilen randevu yeniden açılamaz</p>
+    </div>
+</div>
 
-<form asp-action="Iptal" asp-route-id="@Model.Id" method="post">
-    <button type="submit" class="btn btn-danger">İptal Et</button>
-    <a asp-action="Details" asp-route-id="@Model.Id" class="btn btn-secondary">Vazgeç</a>
-</form>
+<div class="card card-body vk-dar">
+    <p>
+        <strong>@Model.EvcilHayvan?.Ad</strong> için
+        @Model.BaslangicZamani.ToString("dd.MM.yyyy HH:mm") tarihli
+        @Model.Hizmet?.Ad randevusu iptal edilecek. Emin misiniz?
+    </p>
+    <form asp-action="Iptal" asp-route-id="@Model.Id" method="post">
+        <div class="vk-dugmeler">
+            <a asp-action="Details" asp-route-id="@Model.Id" class="btn btn-outline-secondary">Vazgeç</a>
+            <button type="submit" class="btn btn-danger">İptal Et</button>
+        </div>
+    </form>
+</div>

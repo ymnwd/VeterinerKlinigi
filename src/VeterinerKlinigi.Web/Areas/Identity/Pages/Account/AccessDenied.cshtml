@@ -4,5 +4,15 @@
 }
 
 @* Yetkisi olmayan kullanıcı buraya yönlendirilir. *@
-<h1 class="text-danger">Erişim Engellendi</h1>
-<p>Bu sayfayı görüntüleme yetkiniz yok.</p>
+<div class="vk-ust">
+    <div>
+        <h1>Erişim Engellendi</h1>
+    </div>
+</div>
+
+<div class="card card-body vk-dar">
+    <p class="mb-0">Bu sayfayı görüntüleme yetkiniz yok.</p>
+    <div class="vk-dugmeler">
+        <a asp-area="" asp-controller="Home" asp-action="Index" class="btn btn-primary">Ana Sayfa</a>
+    </div>
+</div>

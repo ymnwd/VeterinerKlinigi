@@ -5,7 +5,16 @@
     ViewData["Title"] = adminMi ? "Tüm Randevular" : "Hasta Randevuları";
 }
 
-<h1>@ViewData["Title"]</h1>
+<div class="vk-ust">
+    <div>
+        <h1>@ViewData["Title"]</h1>
+        <p>@(adminMi ? "Klinikteki bütün randevular" : "Size alınan randevular")</p>
+    </div>
+    @if (adminMi)
+    {
+        <a asp-action="Create" class="btn btn-primary"><svg class="ikon" aria-hidden="true"><use href="#i-arti" /></svg>Randevu Ekle</a>
+    }
+</div>
 
 @if (ViewBag.KayitYok)
 {
@@ -14,14 +23,9 @@
     </div>
 }
 
-@if (adminMi)
-{
-    <p><a asp-action="Create" class="btn btn-primary">Randevu Ekle</a></p>
-}
-
 @* method="get": seçilen filtreler adres çubuğunda görünür. *@
-<form method="get" class="row g-2 mb-3 align-items-end">
-    <div class="col-auto">
+<form method="get" class="vk-filtre">
+    <div>
         <label for="durum" class="form-label">Durum</label>
         <select id="durum" name="Durum" class="form-select">
             <option value="">Hepsi</option>
@@ -34,7 +38,7 @@
     </div>
     @if (adminMi)
     {
-        <div class="col-auto">
+        <div>
             <label for="veteriner" class="form-label">Veteriner</label>
             <select id="veteriner" name="VeterinerId" class="form-select">
                 <option value="">Hepsi</option>
@@ -45,14 +49,16 @@
             </select>
         </div>
     }
-    <div class="col-auto">
+    <div>
         <label for="tarih" class="form-label">Tarih</label>
         <input id="tarih" name="Tarih" type="date" class="form-control" value="@filtre.Tarih?.ToString("yyyy-MM-dd")" />
     </div>
-    <div class="col-auto">
+    <div>
         <button type="submit" class="btn btn-primary">Filtrele</button>
-        <a asp-action="Yonetim" class="btn btn-secondary">Temizle</a>
+        <a asp-action="Yonetim" class="btn btn-outline-secondary">Temizle</a>
     </div>
 </form>
 
-<partial name="_RandevuTablosu" model="Model" />
+<div class="card">
+    <partial name="_RandevuTablosu" model="Model" />
+</div>

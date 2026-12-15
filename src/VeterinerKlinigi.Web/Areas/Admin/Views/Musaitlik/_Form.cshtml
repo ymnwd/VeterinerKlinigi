@@ -2,26 +2,28 @@
 
 <div asp-validation-summary="ModelOnly" class="text-danger" role="alert"></div>
 
-<div class="mb-3">
-    <label asp-for="VeterinerId" class="form-label"></label>
-    <select asp-for="VeterinerId" asp-items="@((List<SelectListItem>)ViewBag.Veterinerler)" class="form-select">
-        <option value="">Seçiniz</option>
-    </select>
-    <span asp-validation-for="VeterinerId" class="text-danger"></span>
-</div>
-<div class="mb-3">
-    <label asp-for="Gun" class="form-label"></label>
-    <select asp-for="Gun" asp-items="@((List<SelectListItem>)ViewBag.GunListesi)" class="form-select"></select>
-    <span asp-validation-for="Gun" class="text-danger"></span>
-</div>
-<div class="mb-3">
-    <label asp-for="BaslangicSaati" class="form-label"></label>
-    <input asp-for="BaslangicSaati" type="time" asp-format="{0:HH:mm}" class="form-control" />
-    <span asp-validation-for="BaslangicSaati" class="text-danger"></span>
-</div>
-<div class="mb-3">
-    <label asp-for="BitisSaati" class="form-label"></label>
-    <input asp-for="BitisSaati" type="time" asp-format="{0:HH:mm}" class="form-control"
-           data-rule-sonra="#BaslangicSaati" data-msg-sonra="Bitiş saati başlangıç saatinden sonra olmalıdır." />
-    <span asp-validation-for="BitisSaati" class="text-danger"></span>
+<div class="vk-alanlar">
+    <div class="tam">
+        <label asp-for="VeterinerId" class="form-label"></label>
+        <select asp-for="VeterinerId" asp-items="@((List<SelectListItem>)ViewBag.Veterinerler)" class="form-select">
+            <option value="">Seçiniz</option>
+        </select>
+        <span asp-validation-for="VeterinerId" class="text-danger"></span>
+    </div>
+    <div>
+        <label asp-for="Gun" class="form-label"></label>
+        <select asp-for="Gun" asp-items="@((List<SelectListItem>)ViewBag.GunListesi)" class="form-select"></select>
+        <span asp-validation-for="Gun" class="text-danger"></span>
+    </div>
+    <div>
+        <label asp-for="BaslangicSaati" class="form-label"></label>
+        <input asp-for="BaslangicSaati" type="time" asp-format="{0:HH:mm}" class="form-control" />
+        <span asp-validation-for="BaslangicSaati" class="text-danger"></span>
+    </div>
+    <div>
+        <label asp-for="BitisSaati" class="form-label"></label>
+        <input asp-for="BitisSaati" type="time" asp-format="{0:HH:mm}" class="form-control"
+               data-rule-sonra="#BaslangicSaati" data-msg-sonra="Bitiş saati başlangıç saatinden sonra olmalıdır." />
+        <span asp-validation-for="BitisSaati" class="text-danger"></span>
+    </div>
 </div>

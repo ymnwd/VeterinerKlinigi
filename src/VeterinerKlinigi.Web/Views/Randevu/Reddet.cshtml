@@ -4,20 +4,26 @@
     var randevu = (Randevu)ViewBag.Randevu;
 }
 
-<h1>Randevuyu Reddet</h1>
-<p>
-    <strong>@randevu.EvcilHayvan?.Ad</strong> (@randevu.EvcilHayvan?.Sahip?.AdSoyad),
-    @randevu.Hizmet?.Ad, @randevu.BaslangicZamani.ToString("dd.MM.yyyy HH:mm"), @randevu.Veteriner?.AdSoyad
-</p>
+<div class="vk-ust">
+    <div>
+        <h1>Randevuyu Reddet</h1>
+        <p>
+            <strong>@randevu.EvcilHayvan?.Ad</strong> (@randevu.EvcilHayvan?.Sahip?.AdSoyad),
+            @randevu.Hizmet?.Ad, @randevu.BaslangicZamani.ToString("dd.MM.yyyy HH:mm"), @randevu.Veteriner?.AdSoyad
+        </p>
+    </div>
+</div>
 
-<form asp-action="Reddet" method="post" class="col-md-6">
-    <div class="mb-3">
+<form asp-action="Reddet" method="post" class="card vk-form">
+    <div>
         <label asp-for="RedNedeni" class="form-label"></label>
         <textarea asp-for="RedNedeni" class="form-control" rows="5"></textarea>
         <span asp-validation-for="RedNedeni" class="text-danger"></span>
     </div>
-    <button type="submit" class="btn btn-danger">Reddet</button>
-    <a asp-action="Details" asp-route-id="@randevu.Id" class="btn btn-secondary">Vazgeç</a>
+    <div class="vk-dugmeler">
+        <a asp-action="Details" asp-route-id="@randevu.Id" class="btn btn-outline-secondary">Vazgeç</a>
+        <button type="submit" class="btn btn-danger">Reddet</button>
+    </div>
 </form>
 
 @section Scripts {

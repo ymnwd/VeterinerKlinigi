@@ -3,13 +3,20 @@
     ViewData["Title"] = "Hayvan Ekle";
 }
 
-<h1>Hayvan Ekle</h1>
+<div class="vk-ust">
+    <div>
+        <h1>Hayvan Ekle</h1>
+        <p>Dostunuzun bilgilerini kaydedin</p>
+    </div>
+</div>
 
 @* Dosya gönderebilmek için enctype gerekli. *@
-<form asp-action="Create" method="post" enctype="multipart/form-data" class="col-md-6">
+<form asp-action="Create" method="post" enctype="multipart/form-data" class="card vk-form">
     <partial name="_Form" />
-    <button type="submit" class="btn btn-primary">Ekle</button>
-    <a asp-action="Index" class="btn btn-secondary">Vazgeç</a>
+    <div class="vk-dugmeler">
+        <a asp-action="Index" class="btn btn-outline-secondary">Vazgeç</a>
+        <button type="submit" class="btn btn-primary">Ekle</button>
+    </div>
 </form>
 
 @section Scripts {

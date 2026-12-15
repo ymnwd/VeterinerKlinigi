@@ -1,81 +1,87 @@
-﻿<!DOCTYPE html>
+@{
+    // Açık olan sayfanın menüdeki linki renkli gösterilir.
+    var alan = ViewContext.RouteData.Values["area"] as string;
+    var sayfa = ViewContext.RouteData.Values["controller"] as string;
+    var eylem = ViewContext.RouteData.Values["action"] as string;
+
+    // Yönetim sayfaları: sadece denetleyici adına bakmak yeterli.
+    string Yonetim(string ad) => alan == "Admin" && sayfa == ad ? "aktif" : "";
+    // Diğer sayfalar.
+    string Aktif(bool kosul) => string.IsNullOrEmpty(alan) && kosul ? "aktif" : "";
+
+    var yaklasanAsilar = sayfa == "Asi" && eylem == "Yaklasan";
+    var hayvanSayfasi = sayfa == "Hayvan" || (sayfa == "Asi" && !yaklasanAsilar);
+}
+<!DOCTYPE html>
 <html lang="tr">
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>@ViewData["Title"] - Veteriner Kliniği</title>
+    <title>@ViewData["Title"] - Yaman Veteriner Kliniği</title>
     <script type="importmap"></script>
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
-    <link rel="stylesheet" href="~/VeterinerKlinigi.Web.styles.css" asp-append-version="true" />
 </head>
 <body>
-    <header>
-        <nav class="navbar navbar-expand-sm navbar-toggleable-sm navbar-light bg-white border-bottom box-shadow mb-3">
-            <div class="container-fluid">
-                <a class="navbar-brand" asp-area="" asp-controller="Home" asp-action="Index">Veteriner Kliniği</a>
-                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target=".navbar-collapse" aria-controls="navbarSupportedContent"
-                        aria-expanded="false" aria-label="Toggle navigation">
-                    <span class="navbar-toggler-icon"></span>
-                </button>
-                <div class="navbar-collapse collapse d-sm-inline-flex justify-content-between">
-                    <ul class="navbar-nav flex-grow-1">
-                        <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Index">Ana Sayfa</a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
-                        </li>
-                        @* Role göre menü: herkes sadece kendi sayfalarının linklerini görür. *@
-                        @if (User.IsInRole(Roller.Admin))
-                        {
-                            <li class="nav-item">
-                                <a class="nav-link text-dark" asp-area="" asp-controller="Randevu" asp-action="Yonetim">Tüm Randevular</a>
-                            </li>
-                            <li class="nav-item dropdown">
-                                <a class="nav-link dropdown-toggle text-dark" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">Yönetim</a>
-                                <ul class="dropdown-menu">
-                                    <li><a class="dropdown-item" asp-area="Admin" asp-controller="Panel" asp-action="Index">Panel</a></li>
-                                    <li><a class="dropdown-item" asp-area="Admin" asp-controller="Hizmet" asp-action="Index">Hizmetler</a></li>
-                                    <li><a class="dropdown-item" asp-area="Admin" asp-controller="Veteriner" asp-action="Index">Veterinerler</a></li>
-                                    <li><a class="dropdown-item" asp-area="Admin" asp-controller="Musaitlik" asp-action="Index">Müsaitlik</a></li>
-                                    <li><a class="dropdown-item" asp-area="Admin" asp-controller="CalismaSaati" asp-action="Index">Çalışma Saatleri</a></li>
-                                    <li><a class="dropdown-item" asp-area="Admin" asp-controller="Rapor" asp-action="Index">Raporlar</a></li>
-                                </ul>
-                            </li>
-                        }
-                        @if (User.IsInRole(Roller.Veteriner))
-                        {
-                            <li class="nav-item">
-                                <a class="nav-link text-dark" asp-area="" asp-controller="Randevu" asp-action="Yonetim">Hasta Randevuları</a>
-                            </li>
-                        }
-                        @if (User.IsInRole(Roller.Admin) || User.IsInRole(Roller.Veteriner))
-                        {
-                            <li class="nav-item">
-                                <a class="nav-link text-dark" asp-area="" asp-controller="Hayvan" asp-action="Tumu">Tüm Hayvanlar</a>
-                            </li>
-                        }
-                        @if (User.IsInRole(Roller.Uye))
-                        {
-                            <li class="nav-item">
-                                <a class="nav-link text-dark" asp-area="" asp-controller="Hayvan" asp-action="Index">Hayvanlarım</a>
-                            </li>
-                            <li class="nav-item">
-                                <a class="nav-link text-dark" asp-area="" asp-controller="Randevu" asp-action="Index">Randevularım</a>
-                            </li>
-                            <li class="nav-item">
-                                <a class="nav-link text-dark" asp-area="" asp-controller="Asi" asp-action="Yaklasan">Yaklaşan Aşılar</a>
-                            </li>
-                        }
-                    </ul>
-                    <partial name="_LoginPartial" />
-                </div>
-            </div>
-        </nav>
+    <partial name="_Ikonlar" />
+
+    @* Küçük ekranda üstte logo ve menüyü açan düğme görünür. *@
+    <header class="vk-mobil d-lg-none">
+        <a class="vk-logo" asp-area="" asp-controller="Home" asp-action="Index">
+            <span><svg class="ikon ikon-pati" aria-hidden="true"><use href="#i-pati" /></svg></span>
+            Yaman Veteriner Kliniği
+        </a>
+        <button type="button" data-bs-toggle="offcanvas" data-bs-target="#yan-menu" aria-controls="yan-menu" aria-label="Menüyü aç">
+            <svg class="ikon" aria-hidden="true"><use href="#i-menu" /></svg>
+        </button>
     </header>
-    <div class="container">
-        <main role="main" class="pb-3">
+
+    @* Yan menü: geniş ekranda hep açık, küçük ekranda düğmeyle açılır (Bootstrap offcanvas). *@
+    <div class="offcanvas-lg offcanvas-start" id="yan-menu" tabindex="-1" aria-label="Menü">
+        <nav class="vk-yan">
+            <a class="vk-logo" asp-area="" asp-controller="Home" asp-action="Index">
+                <span><svg class="ikon ikon-pati" aria-hidden="true"><use href="#i-pati" /></svg></span>
+                Yaman Veteriner Kliniği
+            </a>
+
+            <p class="vk-menu-baslik">MENÜ</p>
+            <ul>
+                <li>
+                    <a class="@Aktif(sayfa == "Home")" asp-area="" asp-controller="Home" asp-action="Index"><svg class="ikon" aria-hidden="true"><use href="#i-ev" /></svg>Ana Sayfa</a>
+                </li>
+                @* Role göre menü: herkes sadece kendi sayfalarının linklerini görür. *@
+                @if (User.IsInRole(Roller.Admin))
+                {
+                    <li><a class="@Yonetim("Panel")" asp-area="Admin" asp-controller="Panel" asp-action="Index"><svg class="ikon" aria-hidden="true"><use href="#i-panel" /></svg>Panel</a></li>
+                    <li><a class="@Aktif(sayfa == "Randevu")" asp-area="" asp-controller="Randevu" asp-action="Yonetim"><svg class="ikon" aria-hidden="true"><use href="#i-takvim" /></svg>Tüm Randevular</a></li>
+                    <li><a class="@Yonetim("Hizmet")" asp-area="Admin" asp-controller="Hizmet" asp-action="Index"><svg class="ikon" aria-hidden="true"><use href="#i-liste" /></svg>Hizmetler</a></li>
+                    <li><a class="@Yonetim("Veteriner")" asp-area="Admin" asp-controller="Veteriner" asp-action="Index"><svg class="ikon" aria-hidden="true"><use href="#i-kisiler" /></svg>Veterinerler</a></li>
+                    <li><a class="@Yonetim("Musaitlik")" asp-area="Admin" asp-controller="Musaitlik" asp-action="Index"><svg class="ikon" aria-hidden="true"><use href="#i-takvim" /></svg>Müsaitlik</a></li>
+                    <li><a class="@Yonetim("CalismaSaati")" asp-area="Admin" asp-controller="CalismaSaati" asp-action="Index"><svg class="ikon" aria-hidden="true"><use href="#i-saat" /></svg>Çalışma Saatleri</a></li>
+                    <li><a class="@Yonetim("Rapor")" asp-area="Admin" asp-controller="Rapor" asp-action="Index"><svg class="ikon" aria-hidden="true"><use href="#i-grafik" /></svg>Raporlar</a></li>
+                }
+                @if (User.IsInRole(Roller.Veteriner))
+                {
+                    <li><a class="@Aktif(sayfa == "Randevu")" asp-area="" asp-controller="Randevu" asp-action="Yonetim"><svg class="ikon" aria-hidden="true"><use href="#i-takvim" /></svg>Hasta Randevuları</a></li>
+                }
+                @if (User.IsInRole(Roller.Admin) || User.IsInRole(Roller.Veteriner))
+                {
+                    <li><a class="@Aktif(hayvanSayfasi)" asp-area="" asp-controller="Hayvan" asp-action="Tumu"><svg class="ikon ikon-pati" aria-hidden="true"><use href="#i-pati" /></svg>Tüm Hayvanlar</a></li>
+                }
+                @if (User.IsInRole(Roller.Uye))
+                {
+                    <li><a class="@Aktif(hayvanSayfasi)" asp-area="" asp-controller="Hayvan" asp-action="Index"><svg class="ikon ikon-pati" aria-hidden="true"><use href="#i-pati" /></svg>Hayvanlarım</a></li>
+                    <li><a class="@Aktif(sayfa == "Randevu")" asp-area="" asp-controller="Randevu" asp-action="Index"><svg class="ikon" aria-hidden="true"><use href="#i-takvim" /></svg>Randevularım</a></li>
+                    <li><a class="@Aktif(yaklasanAsilar)" asp-area="" asp-controller="Asi" asp-action="Yaklasan"><svg class="ikon" aria-hidden="true"><use href="#i-igne" /></svg>Yaklaşan Aşılar</a></li>
+                }
+            </ul>
+
+            <partial name="_LoginPartial" />
+        </nav>
+    </div>
+
+    <div class="vk-icerik">
+        <main>
             @* İşlem sonrası bir kez gösterilen bilgi mesajı. *@
             @if (TempData["Mesaj"] is string mesaj)
             {
@@ -87,13 +93,13 @@
             }
             @RenderBody()
         </main>
+
+        <footer class="vk-alt">
+            <span>Yaman Veteriner Kliniği · Randevu ve Hasta Takip Sistemi</span>
+            <span>&copy; 2026</span>
+        </footer>
     </div>
 
-    <footer class="border-top footer text-muted">
-        <div class="container">
-            &copy; 2026 - VeterinerKlinigi.Web - <a asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
-        </div>
-    </footer>
     <script src="~/lib/jquery/dist/jquery.min.js"></script>
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
     <script src="~/js/site.js" asp-append-version="true"></script>

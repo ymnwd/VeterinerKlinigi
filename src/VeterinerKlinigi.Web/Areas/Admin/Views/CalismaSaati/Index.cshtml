@@ -3,35 +3,44 @@
     ViewData["Title"] = "Çalışma Saatleri";
 }
 
-<h1>Klinik Çalışma Saatleri</h1>
+<div class="vk-ust">
+    <div>
+        <h1>Klinik Çalışma Saatleri</h1>
+        <p>Kliniğin haftalık açılış ve kapanış saatleri</p>
+    </div>
+</div>
 
-<table class="table table-striped align-middle">
-    <thead>
-        <tr>
-            <th>Gün</th>
-            <th>Saat</th>
-            <th></th>
-        </tr>
-    </thead>
-    <tbody>
-        @foreach (var kayit in Model)
-        {
-            <tr>
-                <td>@Gunler.Ad(kayit.Gun)</td>
-                <td>
-                    @if (kayit.KapaliMi)
-                    {
-                        <span class="badge bg-secondary">Kapalı</span>
-                    }
-                    else
-                    {
-                        <text>@kayit.Acilis.ToString("HH:mm") - @kayit.Kapanis.ToString("HH:mm")</text>
-                    }
-                </td>
-                <td class="text-end">
-                    <a asp-action="Edit" asp-route-id="@kayit.Id" class="btn btn-sm btn-outline-primary">Düzenle</a>
-                </td>
-            </tr>
-        }
-    </tbody>
-</table>
+<div class="card">
+    <div class="table-responsive">
+        <table class="table align-middle">
+            <thead>
+                <tr>
+                    <th>Gün</th>
+                    <th>Saat</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var kayit in Model)
+                {
+                    <tr>
+                        <td>@Gunler.Ad(kayit.Gun)</td>
+                        <td>
+                            @if (kayit.KapaliMi)
+                            {
+                                <span class="durum durum-kirmizi">Kapalı</span>
+                            }
+                            else
+                            {
+                                <text>@kayit.Acilis.ToString("HH:mm") - @kayit.Kapanis.ToString("HH:mm")</text>
+                            }
+                        </td>
+                        <td class="vk-islem">
+                            <a asp-action="Edit" asp-route-id="@kayit.Id" class="btn btn-sm btn-outline-secondary">Düzenle</a>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

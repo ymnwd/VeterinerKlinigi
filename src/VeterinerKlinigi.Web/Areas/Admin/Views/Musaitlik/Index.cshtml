@@ -3,36 +3,45 @@
     ViewData["Title"] = "Müsaitlik Saatleri";
 }
 
-<h1>Müsaitlik Saatleri</h1>
-<p><a asp-action="Create" class="btn btn-primary">Yeni Ekle</a></p>
+<div class="vk-ust">
+    <div>
+        <h1>Müsaitlik Saatleri</h1>
+        <p>Veterinerlerin randevu verebildiği gün ve saatler</p>
+    </div>
+    <a asp-action="Create" class="btn btn-primary"><svg class="ikon" aria-hidden="true"><use href="#i-arti" /></svg>Yeni Müsaitlik</a>
+</div>
 
-<table class="table table-striped align-middle">
-    <thead>
-        <tr>
-            <th>Veteriner</th>
-            <th>Gün</th>
-            <th>Saat</th>
-            <th></th>
-        </tr>
-    </thead>
-    <tbody>
-        @foreach (var kayit in Model)
-        {
-            <tr>
-                <td>@kayit.Veteriner?.AdSoyad</td>
-                <td>@Gunler.Ad(kayit.Gun)</td>
-                <td>@kayit.BaslangicSaati.ToString("HH:mm") - @kayit.BitisSaati.ToString("HH:mm")</td>
-                <td class="text-end">
-                    <a asp-action="Details" asp-route-id="@kayit.Id" class="btn btn-sm btn-outline-secondary">Detay</a>
-                    <a asp-action="Edit" asp-route-id="@kayit.Id" class="btn btn-sm btn-outline-primary">Düzenle</a>
-                    <a asp-action="Delete" asp-route-id="@kayit.Id" class="btn btn-sm btn-outline-danger">Sil</a>
-                </td>
-            </tr>
-        }
-    </tbody>
-</table>
+<div class="card">
+    <div class="table-responsive">
+        <table class="table align-middle">
+            <thead>
+                <tr>
+                    <th>Veteriner</th>
+                    <th>Gün</th>
+                    <th>Saat</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var kayit in Model)
+                {
+                    <tr>
+                        <td>@kayit.Veteriner?.AdSoyad</td>
+                        <td>@Gunler.Ad(kayit.Gun)</td>
+                        <td>@kayit.BaslangicSaati.ToString("HH:mm") - @kayit.BitisSaati.ToString("HH:mm")</td>
+                        <td class="vk-islem">
+                            <a asp-action="Edit" asp-route-id="@kayit.Id" class="btn btn-sm btn-outline-secondary">Düzenle</a>
+                            <a asp-action="Delete" asp-route-id="@kayit.Id" class="btn btn-sm btn-outline-danger">Sil</a>
+                            <a asp-action="Details" asp-route-id="@kayit.Id" class="btn btn-sm btn-outline-primary">Detay</a>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
 
 @if (Model.Count == 0)
 {
-    <p class="text-muted">Henüz kayıt yok.</p>
+    <p class="vk-bos">Henüz kayıt yok.</p>
 }

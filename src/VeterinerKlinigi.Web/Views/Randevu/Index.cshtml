@@ -1,42 +1,67 @@
+@using VeterinerKlinigi.Web.Services
+@inject IRandevuService RandevuServisi
 @model List<Randevu>
 @{
     ViewData["Title"] = "Randevularım";
 }
 
-<h1>Randevularım</h1>
-<p><a asp-action="Create" class="btn btn-primary">Randevu Al</a></p>
+<div class="vk-ust">
+    <div>
+        <h1>Randevularım</h1>
+        <p>Geçmiş ve gelecek bütün randevularınız</p>
+    </div>
+    <a asp-action="Create" class="btn btn-primary"><svg class="ikon" aria-hidden="true"><use href="#i-arti" /></svg>Randevu Al</a>
+</div>
 
-@if (Model.Count == 0)
-{
-    <p class="text-muted">Henüz randevunuz yok.</p>
-}
-else
-{
-    <table class="table table-striped align-middle">
-        <thead>
-            <tr>
-                <th>Tarih / Saat</th>
-                <th>Hayvan</th>
-                <th>Hizmet</th>
-                <th>Veteriner</th>
-                <th>Durum</th>
-                <th></th>
-            </tr>
-        </thead>
-        <tbody>
-            @foreach (var randevu in Model)
-            {
-                <tr>
-                    <td>@randevu.BaslangicZamani.ToString("dd.MM.yyyy HH:mm")</td>
-                    <td>@randevu.EvcilHayvan?.Ad</td>
-                    <td>@randevu.Hizmet?.Ad</td>
-                    <td>@randevu.Veteriner?.AdSoyad</td>
-                    <td><partial name="_RandevuDurumu" model="randevu.Durum" /></td>
-                    <td class="text-end">
-                        <a asp-action="Details" asp-route-id="@randevu.Id" class="btn btn-sm btn-outline-secondary">Detay</a>
-                    </td>
-                </tr>
-            }
-        </tbody>
-    </table>
-}
+<div class="card">
+    @if (Model.Count == 0)
+    {
+        <p class="vk-bos">Henüz randevunuz yok.</p>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table align-middle">
+                <thead>
+                    <tr>
+                        <th>Tarih</th>
+                        <th>Hayvan</th>
+                        <th>Hizmet</th>
+                        <th>Veteriner</th>
+                        <th>Ücret</th>
+                        <th>Durum</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var randevu in Model)
+                    {
+                        <tr>
+                            <td>
+                                <strong>@randevu.BaslangicZamani.ToString("dd.MM.yyyy")</strong><br />
+                                <small class="text-muted">@randevu.BaslangicZamani.ToString("HH:mm")</small>
+                            </td>
+                            <td>@randevu.EvcilHayvan?.Ad</td>
+                            <td>@randevu.Hizmet?.Ad</td>
+                            <td>@randevu.Veteriner?.AdSoyad</td>
+                            <td class="text-nowrap">@randevu.Ucret.ToString("N2") TL</td>
+                            <td><partial name="_RandevuDurumu" model="randevu.Durum" /></td>
+                            <td class="vk-islem">
+                                @* Düğmeler, detay sayfasıyla aynı yetki kuralına göre gösterilir. *@
+                                @if (RandevuServisi.DuzenleyebilirMi(randevu))
+                                {
+                                    <a asp-action="Edit" asp-route-id="@randevu.Id" class="btn btn-sm btn-outline-secondary">Düzenle</a>
+                                }
+                                @if (RandevuServisi.IptalEdebilirMi(randevu))
+                                {
+                                    <a asp-action="Iptal" asp-route-id="@randevu.Id" class="btn btn-sm btn-outline-danger">İptal</a>
+                                }
+                                <a asp-action="Details" asp-route-id="@randevu.Id" class="btn btn-sm btn-outline-primary">Detay</a>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>

@@ -3,12 +3,19 @@
     ViewData["Title"] = "Randevuyu Düzenle";
 }
 
-<h1>Randevuyu Düzenle</h1>
+<div class="vk-ust">
+    <div>
+        <h1>Randevuyu Düzenle</h1>
+        <p>Hizmet, tarih veya saati değiştirin</p>
+    </div>
+</div>
 
-<form asp-action="Edit" method="post" class="col-md-6">
+<form asp-action="Edit" method="post" class="card vk-form">
     <partial name="_Form" />
-    <button type="submit" class="btn btn-primary">Kaydet</button>
-    <a asp-action="Details" asp-route-id="@ViewContext.RouteData.Values["id"]" class="btn btn-secondary">Vazgeç</a>
+    <div class="vk-dugmeler">
+        <a asp-action="Details" asp-route-id="@ViewContext.RouteData.Values["id"]" class="btn btn-outline-secondary">Vazgeç</a>
+        <button type="submit" class="btn btn-primary">Kaydet</button>
+    </div>
 </form>
 
 @section Scripts {

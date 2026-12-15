@@ -2,46 +2,52 @@
     ViewData["Title"] = "Hizmet Raporu";
 }
 
-<h1>Hizmet Raporu</h1>
-<p class="text-muted">
-    Randevu sayısına iptal ve reddedilenler dahil değildir. Ciro, tamamlanan randevuların ücret toplamıdır.
-</p>
+<div class="vk-ust">
+    <div>
+        <h1>Hizmet Raporu</h1>
+        <p>Randevu sayısına iptal ve reddedilenler dahil değildir. Ciro, tamamlanan randevuların ücret toplamıdır.</p>
+    </div>
+</div>
 
-<form id="rapor-form" class="row g-2 align-items-end mb-3" data-url="/api/raporlar/hizmetler">
-    <div class="col-auto">
+<form id="rapor-form" class="vk-filtre" data-url="/api/raporlar/hizmetler">
+    <div>
         <label for="baslangic" class="form-label">Başlangıç</label>
         <input type="date" id="baslangic" name="baslangic" class="form-control" />
     </div>
-    <div class="col-auto">
+    <div>
         <label for="bitis" class="form-label">Bitiş</label>
         <input type="date" id="bitis" name="bitis" class="form-control" />
     </div>
-    <div class="col-auto">
+    <div>
         <button type="submit" class="btn btn-primary">Göster</button>
     </div>
 </form>
 
 <p id="rapor-mesaj" class="text-danger" role="alert"></p>
 
-<table class="table table-striped">
-    <thead>
-        <tr>
-            <th>Hizmet</th>
-            <th class="text-end">Randevu Sayısı</th>
-            <th class="text-end">Tamamlanan</th>
-            <th class="text-end">Ciro</th>
-        </tr>
-    </thead>
-    <tbody id="rapor-satirlar"></tbody>
-    <tfoot>
-        <tr class="fw-bold">
-            <td>Toplam</td>
-            <td class="text-end" id="toplam-randevu"></td>
-            <td class="text-end" id="toplam-tamamlanan"></td>
-            <td class="text-end" id="toplam-ciro"></td>
-        </tr>
-    </tfoot>
-</table>
+<div class="card">
+    <div class="table-responsive">
+        <table class="table align-middle">
+            <thead>
+                <tr>
+                    <th>Hizmet</th>
+                    <th class="text-end">Randevu Sayısı</th>
+                    <th class="text-end">Tamamlanan</th>
+                    <th class="text-end">Ciro</th>
+                </tr>
+            </thead>
+            <tbody id="rapor-satirlar"></tbody>
+            <tfoot>
+                <tr class="fw-bold">
+                    <td>Toplam</td>
+                    <td class="text-end" id="toplam-randevu"></td>
+                    <td class="text-end" id="toplam-tamamlanan"></td>
+                    <td class="text-end" id="toplam-ciro"></td>
+                </tr>
+            </tfoot>
+        </table>
+    </div>
+</div>
 
 @section Scripts {
     <script src="~/js/rapor.js" asp-append-version="true"></script>

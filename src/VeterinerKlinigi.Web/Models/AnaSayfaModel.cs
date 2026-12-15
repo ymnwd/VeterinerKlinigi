@@ -8,6 +8,10 @@ public class AnaSayfaModel
     public List<KlinikCalismaSaati> CalismaSaatleri { get; set; } = [];
 
     // Üye için
+    public int HayvanSayisi { get; set; }
+    public int YaklasanRandevuSayisi { get; set; }
+    public int OnayBekleyenSayisi { get; set; }
+    public int GecikenAsiSayisi { get; set; }
     public List<Randevu> YaklasanRandevular { get; set; } = [];
     public List<AsiKaydi> YaklasanAsilar { get; set; } = [];
 

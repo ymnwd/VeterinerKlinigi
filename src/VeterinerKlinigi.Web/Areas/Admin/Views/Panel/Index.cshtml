@@ -3,54 +3,68 @@
     ViewData["Title"] = "Admin Paneli";
 }
 
-<h1>Admin Paneli</h1>
+<div class="vk-ust">
+    <div>
+        <h1>Admin Paneli</h1>
+        <p>Bugün @DateTime.Today.ToString("d MMMM yyyy, dddd")</p>
+    </div>
+</div>
 
-<div class="row row-cols-2 row-cols-lg-5 g-3 mb-4">
+<div class="row row-cols-1 row-cols-sm-2 row-cols-xl-3 g-3 mb-4">
     <div class="col">
-        <div class="card h-100">
-            <div class="card-body">
-                <p class="card-text text-muted mb-1">Bekleyen Randevu</p>
-                <p class="h2">@Model.BekleyenRandevu</p>
+        <div class="card vk-ozet">
+            <span class="kutu sari"><svg class="ikon" aria-hidden="true"><use href="#i-saat" /></svg></span>
+            <div>
+                <strong>@Model.BekleyenRandevu</strong>
+                <span>Bekleyen Randevu</span>
                 <a asp-area="" asp-controller="Randevu" asp-action="Yonetim" asp-route-Durum="Bekliyor">Onayla</a>
             </div>
         </div>
     </div>
     <div class="col">
-        <div class="card h-100">
-            <div class="card-body">
-                <p class="card-text text-muted mb-1">Veteriner</p>
-                <p class="h2">@Model.Veteriner</p>
+        <div class="card vk-ozet">
+            <span class="kutu mavi"><svg class="ikon" aria-hidden="true"><use href="#i-kisiler" /></svg></span>
+            <div>
+                <strong>@Model.Veteriner</strong>
+                <span>Veteriner</span>
                 <a asp-controller="Veteriner" asp-action="Index">Yönet</a>
             </div>
         </div>
     </div>
     <div class="col">
-        <div class="card h-100">
-            <div class="card-body">
-                <p class="card-text text-muted mb-1">Hizmet</p>
-                <p class="h2">@Model.Hizmet</p>
+        <div class="card vk-ozet">
+            <span class="kutu yesil"><svg class="ikon" aria-hidden="true"><use href="#i-liste" /></svg></span>
+            <div>
+                <strong>@Model.Hizmet</strong>
+                <span>Hizmet</span>
                 <a asp-controller="Hizmet" asp-action="Index">Yönet</a>
             </div>
         </div>
     </div>
     <div class="col">
-        <div class="card h-100">
-            <div class="card-body">
-                <p class="card-text text-muted mb-1">Evcil Hayvan</p>
-                <p class="h2">@Model.EvcilHayvan</p>
+        <div class="card vk-ozet">
+            <span class="kutu"><svg class="ikon ikon-pati" aria-hidden="true"><use href="#i-pati" /></svg></span>
+            <div>
+                <strong>@Model.EvcilHayvan</strong>
+                <span>Evcil Hayvan</span>
                 <a asp-area="" asp-controller="Hayvan" asp-action="Tumu">Görüntüle</a>
             </div>
         </div>
     </div>
     <div class="col">
-        <div class="card h-100">
-            <div class="card-body">
-                <p class="card-text text-muted mb-1">Üye</p>
-                <p class="h2">@Model.Uye</p>
+        <div class="card vk-ozet">
+            <span class="kutu mavi"><svg class="ikon" aria-hidden="true"><use href="#i-kisiler" /></svg></span>
+            <div>
+                <strong>@Model.Uye</strong>
+                <span>Üye</span>
             </div>
         </div>
     </div>
 </div>
 
-<h2 class="h4">Bugünkü Randevular</h2>
-<partial name="_RandevuTablosu" model="Model.BugunkuRandevular" />
+<div class="card">
+    <div class="card-body pb-0">
+        <div class="vk-kart-baslik mb-0"><h2>Bugünkü Randevular</h2></div>
+    </div>
+    <partial name="_RandevuTablosu" model="Model.BugunkuRandevular" />
+</div>

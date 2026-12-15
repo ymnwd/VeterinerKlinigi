@@ -1,28 +1,32 @@
 @using Microsoft.AspNetCore.Identity
 @inject SignInManager<ApplicationUser> SignInManager
 @inject UserManager<ApplicationUser> UserManager
+@* Yan menünün altındaki bölüm: kullanıcı bilgisi ve çıkış, ya da giriş ve üye olma linkleri. *@
 
-<ul class="navbar-nav">
+<div class="vk-kullanici">
 @if (SignInManager.IsSignedIn(User))
 {
     // Giriş yapan kullanıcıyı veritabanından alıp adını gösteriyoruz.
     var kullanici = await UserManager.GetUserAsync(User);
-    <li class="nav-item">
-        <a class="nav-link text-dark" asp-area="Identity" asp-page="/Account/Manage/Index" title="Hesabım">Merhaba, @kullanici?.AdSoyad</a>
-    </li>
-    <li class="nav-item">
-        <form class="form-inline" asp-area="Identity" asp-page="/Account/Logout" asp-route-returnUrl="@Url.Action("Index", "Home", new { area = "" })">
-            <button type="submit" class="nav-link btn btn-link text-dark">Çıkış</button>
-        </form>
-    </li>
+    var adSoyad = kullanici?.AdSoyad ?? "";
+    // Yuvarlak içindeki harfler: adın ve soyadın ilk harfi.
+    var adlar = adSoyad.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+    var harfler = adlar.Length > 1 ? $"{adlar[0][0]}{adlar[^1][0]}" : adSoyad.Length > 0 ? $"{adSoyad[0]}" : "?";
+    var rol = User.IsInRole(Roller.Admin) ? "Admin" : User.IsInRole(Roller.Veteriner) ? "Veteriner" : "Üye";
+
+    <a class="kisi" asp-area="Identity" asp-page="/Account/Manage/Index" title="Hesabım">
+        <span class="harf" aria-hidden="true">@harfler.ToUpper()</span>
+        <span>@adSoyad<br /><small>@rol</small></span>
+    </a>
+    <form asp-area="Identity" asp-page="/Account/Logout" asp-route-returnUrl="@Url.Action("Index", "Home", new { area = "" })">
+        <button type="submit" class="btn btn-sm btn-outline-light"><svg class="ikon" aria-hidden="true"><use href="#i-cikis" /></svg>Çıkış</button>
+    </form>
 }
 else
 {
-    <li class="nav-item">
-        <a class="nav-link text-dark" asp-area="Identity" asp-page="/Account/Register">Üye Ol</a>
-    </li>
-    <li class="nav-item">
-        <a class="nav-link text-dark" asp-area="Identity" asp-page="/Account/Login">Giriş</a>
-    </li>
+    <ul>
+        <li><a asp-area="Identity" asp-page="/Account/Login"><svg class="ikon" aria-hidden="true"><use href="#i-giris" /></svg>Giriş</a></li>
+        <li><a asp-area="Identity" asp-page="/Account/Register"><svg class="ikon" aria-hidden="true"><use href="#i-arti" /></svg>Üye Ol</a></li>
+    </ul>
 }
-</ul>
+</div>

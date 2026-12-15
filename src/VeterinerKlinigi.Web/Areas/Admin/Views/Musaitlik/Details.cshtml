@@ -3,18 +3,34 @@
     ViewData["Title"] = "Müsaitlik Detayı";
 }
 
-<h1>Müsaitlik Detayı</h1>
+<div class="vk-ust">
+    <div>
+        <h1>Müsaitlik Detayı</h1>
+        <p>Veterinerin müsait olduğu gün ve saat</p>
+    </div>
+</div>
 
-<dl class="row">
-    <dt class="col-sm-3">Veteriner</dt>
-    <dd class="col-sm-9">@Model.Veteriner?.AdSoyad</dd>
-    <dt class="col-sm-3">Gün</dt>
-    <dd class="col-sm-9">@Gunler.Ad(Model.Gun)</dd>
-    <dt class="col-sm-3">Başlangıç Saati</dt>
-    <dd class="col-sm-9">@Model.BaslangicSaati.ToString("HH:mm")</dd>
-    <dt class="col-sm-3">Bitiş Saati</dt>
-    <dd class="col-sm-9">@Model.BitisSaati.ToString("HH:mm")</dd>
-</dl>
-
-<a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-primary">Düzenle</a>
-<a asp-action="Index" class="btn btn-secondary">Listeye Dön</a>
+<div class="card card-body vk-dar">
+    <dl class="vk-bilgi">
+        <div>
+            <dt>Veteriner</dt>
+            <dd>@Model.Veteriner?.AdSoyad</dd>
+        </div>
+        <div>
+            <dt>Gün</dt>
+            <dd>@Gunler.Ad(Model.Gun)</dd>
+        </div>
+        <div>
+            <dt>Başlangıç Saati</dt>
+            <dd>@Model.BaslangicSaati.ToString("HH:mm")</dd>
+        </div>
+        <div>
+            <dt>Bitiş Saati</dt>
+            <dd>@Model.BitisSaati.ToString("HH:mm")</dd>
+        </div>
+    </dl>
+    <div class="vk-dugmeler">
+        <a asp-action="Index" class="btn btn-outline-secondary">Listeye Dön</a>
+        <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-primary">Düzenle</a>
+    </div>
+</div>

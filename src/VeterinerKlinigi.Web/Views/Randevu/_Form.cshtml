@@ -2,47 +2,49 @@
 
 <div asp-validation-summary="ModelOnly" class="text-danger" role="alert"></div>
 
-<div class="mb-3">
-    <label asp-for="EvcilHayvanId" class="form-label"></label>
-    <select asp-for="EvcilHayvanId" asp-items="@((List<SelectListItem>)ViewBag.Hayvanlar)" class="form-select">
-        <option value="">Seçiniz</option>
-    </select>
-    <span asp-validation-for="EvcilHayvanId" class="text-danger"></span>
-</div>
-<div class="mb-3">
-    <label asp-for="HizmetId" class="form-label"></label>
-    <select asp-for="HizmetId" asp-items="@((List<SelectListItem>)ViewBag.Hizmetler)" class="form-select">
-        <option value="">Seçiniz</option>
-    </select>
-    <span asp-validation-for="HizmetId" class="text-danger"></span>
-</div>
-<div class="mb-3">
-    <label asp-for="Tarih" class="form-label"></label>
-    <input asp-for="Tarih" class="form-control" min="@DateTime.Today.ToString("yyyy-MM-dd")"
-           data-msg-min="Geçmiş bir tarihe randevu alınamaz." />
-    <span asp-validation-for="Tarih" class="text-danger"></span>
-</div>
-
-@* Boş saatler randevu-form.js ile buraya yazılır. Bir saate tıklanınca form dolar. *@
-<div class="mb-3">
-    <p class="mb-1">Uygun Saatler</p>
-    <div id="uygun-saatler" class="border rounded p-2" aria-live="polite"
-         data-url="@Url.Action("UygunSaatler", "Randevu")"
-         data-veteriner-url="@Url.Action("Veterinerler", "Randevu")"
-         data-randevu-id="@(ViewContext.RouteData.Values["id"] ?? 0)">
-        <span class="text-muted">Boş saatleri görmek için hizmet ve tarih seçin.</span>
+<div class="vk-alanlar">
+    <div class="tam">
+        <label asp-for="EvcilHayvanId" class="form-label"></label>
+        <select asp-for="EvcilHayvanId" asp-items="@((List<SelectListItem>)ViewBag.Hayvanlar)" class="form-select">
+            <option value="">Seçiniz</option>
+        </select>
+        <span asp-validation-for="EvcilHayvanId" class="text-danger"></span>
     </div>
-</div>
+    <div>
+        <label asp-for="HizmetId" class="form-label"></label>
+        <select asp-for="HizmetId" asp-items="@((List<SelectListItem>)ViewBag.Hizmetler)" class="form-select">
+            <option value="">Seçiniz</option>
+        </select>
+        <span asp-validation-for="HizmetId" class="text-danger"></span>
+    </div>
+    <div>
+        <label asp-for="Tarih" class="form-label"></label>
+        <input asp-for="Tarih" class="form-control" min="@DateTime.Today.ToString("yyyy-MM-dd")"
+               data-msg-min="Geçmiş bir tarihe randevu alınamaz." />
+        <span asp-validation-for="Tarih" class="text-danger"></span>
+    </div>
 
-<div class="mb-3">
-    <label asp-for="VeterinerId" class="form-label"></label>
-    <select asp-for="VeterinerId" asp-items="@((List<SelectListItem>)ViewBag.Veterinerler)" class="form-select">
-        <option value="">Seçiniz</option>
-    </select>
-    <span asp-validation-for="VeterinerId" class="text-danger"></span>
-</div>
-<div class="mb-3">
-    <label asp-for="Saat" class="form-label"></label>
-    <input asp-for="Saat" type="time" asp-format="{0:HH:mm}" class="form-control" />
-    <span asp-validation-for="Saat" class="text-danger"></span>
+    @* Boş saatler randevu-form.js ile buraya yazılır. Bir saate tıklanınca form dolar. *@
+    <div class="tam">
+        <p class="form-label">Uygun Saatler</p>
+        <div id="uygun-saatler" aria-live="polite"
+             data-url="@Url.Action("UygunSaatler", "Randevu")"
+             data-veteriner-url="@Url.Action("Veterinerler", "Randevu")"
+             data-randevu-id="@(ViewContext.RouteData.Values["id"] ?? 0)">
+            <span class="text-muted">Boş saatleri görmek için hizmet ve tarih seçin.</span>
+        </div>
+    </div>
+
+    <div>
+        <label asp-for="VeterinerId" class="form-label"></label>
+        <select asp-for="VeterinerId" asp-items="@((List<SelectListItem>)ViewBag.Veterinerler)" class="form-select">
+            <option value="">Seçiniz</option>
+        </select>
+        <span asp-validation-for="VeterinerId" class="text-danger"></span>
+    </div>
+    <div>
+        <label asp-for="Saat" class="form-label"></label>
+        <input asp-for="Saat" type="time" asp-format="{0:HH:mm}" class="form-control" />
+        <span asp-validation-for="Saat" class="text-danger"></span>
+    </div>
 </div>

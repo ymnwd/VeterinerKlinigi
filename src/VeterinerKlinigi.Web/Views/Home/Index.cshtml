@@ -1,104 +1,206 @@
+@using Microsoft.AspNetCore.Identity
+@inject UserManager<ApplicationUser> UserManager
 @model AnaSayfaModel
 @{
     ViewData["Title"] = "Ana Sayfa";
     var girisYapti = User.Identity?.IsAuthenticated ?? false;
+
+    // Karşılama yazısında kullanıcının sadece ilk adı gösterilir.
+    var kullanici = await UserManager.GetUserAsync(User);
+    var ad = kullanici?.AdSoyad.Split(' ')[0];
 }
 
-<h1>Veteriner Kliniği</h1>
-
-@if (!girisYapti)
+@if (girisYapti)
 {
-    <p>Evcil hayvanınızı kaydedin, aşılarını takip edin ve kolayca randevu alın.</p>
-    <p>
-        <a asp-area="Identity" asp-page="/Account/Register" class="btn btn-primary">Üye Ol</a>
-        <a asp-area="Identity" asp-page="/Account/Login" class="btn btn-outline-primary">Giriş</a>
-    </p>
+    <div class="vk-ust">
+        <div>
+            <h1>Hoş geldiniz, @ad</h1>
+            <p>Bugün @DateTime.Today.ToString("d MMMM yyyy, dddd")</p>
+        </div>
+        @if (User.IsInRole(Roller.Uye))
+        {
+            <a asp-controller="Randevu" asp-action="Create" class="btn btn-primary"><svg class="ikon" aria-hidden="true"><use href="#i-arti" /></svg>Randevu Al</a>
+        }
+    </div>
+}
+else
+{
+    <div class="card vk-karsilama mb-4">
+        <h1>Dostlarınızın sağlığı, tek tıkla elinizde.</h1>
+        <p>Evcil hayvanınızı kaydedin, aşılarını takip edin ve kolayca randevu alın.</p>
+        <div>
+            <a asp-area="Identity" asp-page="/Account/Register" class="btn btn-primary">Üye Ol</a>
+            <a asp-area="Identity" asp-page="/Account/Login" class="btn btn-outline-light">Giriş</a>
+        </div>
+        <svg class="ikon ikon-pati" aria-hidden="true"><use href="#i-pati" /></svg>
+    </div>
 }
 
 @if (User.IsInRole(Roller.Veteriner))
 {
-    <h2 class="h4 mt-4">Bugünkü Hasta Randevuları</h2>
-    <p>
-        Onay bekleyen randevu: <strong>@Model.BekleyenRandevu</strong>
-        <a asp-controller="Randevu" asp-action="Yonetim" asp-route-Durum="Bekliyor" class="btn btn-sm btn-primary ms-2">Görüntüle</a>
-    </p>
-    <partial name="_RandevuTablosu" model="Model.BugunkuRandevular" />
+    <div class="row g-3 mb-4">
+        <div class="col-sm-6 col-xl-4">
+            <div class="card vk-ozet">
+                <span class="kutu sari"><svg class="ikon" aria-hidden="true"><use href="#i-saat" /></svg></span>
+                <div>
+                    <strong>@Model.BekleyenRandevu</strong>
+                    <span>Onay bekleyen randevu</span>
+                    <a asp-controller="Randevu" asp-action="Yonetim" asp-route-Durum="Bekliyor">Görüntüle</a>
+                </div>
+            </div>
+        </div>
+        <div class="col-sm-6 col-xl-4">
+            <div class="card vk-ozet">
+                <span class="kutu mavi"><svg class="ikon" aria-hidden="true"><use href="#i-takvim" /></svg></span>
+                <div>
+                    <strong>@Model.BugunkuRandevular.Count</strong>
+                    <span>Bugünkü randevu</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card mb-4">
+        <div class="card-body pb-0">
+            <div class="vk-kart-baslik mb-0"><h2>Bugünkü Hasta Randevuları</h2></div>
+        </div>
+        <partial name="_RandevuTablosu" model="Model.BugunkuRandevular" />
+    </div>
 }
 
 @if (User.IsInRole(Roller.Uye))
 {
-    <div class="row g-3 mt-2">
-        <div class="col-md-6">
-            <div class="card h-100">
-                <div class="card-body">
-                    <h2 class="card-title h5">Yaklaşan Randevularım</h2>
-                    @if (Model.YaklasanRandevular.Count == 0)
-                    {
-                        <p class="text-muted">Yaklaşan randevunuz yok.</p>
-                    }
-                    <ul class="list-unstyled">
-                        @foreach (var randevu in Model.YaklasanRandevular)
-                        {
-                            <li class="mb-1">
-                                <a asp-controller="Randevu" asp-action="Details" asp-route-id="@randevu.Id">@randevu.BaslangicZamani.ToString("dd.MM.yyyy HH:mm")</a>
-                                @randevu.EvcilHayvan?.Ad, @randevu.Hizmet?.Ad
-                                <partial name="_RandevuDurumu" model="randevu.Durum" />
-                            </li>
-                        }
-                    </ul>
-                    <a asp-controller="Randevu" asp-action="Create" class="btn btn-sm btn-primary">Randevu Al</a>
-                </div>
+    <div class="row row-cols-1 row-cols-sm-2 row-cols-xl-4 g-3 mb-4">
+        <div class="col">
+            <div class="card vk-ozet">
+                <span class="kutu"><svg class="ikon ikon-pati" aria-hidden="true"><use href="#i-pati" /></svg></span>
+                <div><strong>@Model.HayvanSayisi</strong><span>Evcil hayvan</span></div>
             </div>
         </div>
-        <div class="col-md-6">
-            <div class="card h-100">
-                <div class="card-body">
-                    <h2 class="card-title h5">Yaklaşan Aşılar</h2>
-                    @if (Model.YaklasanAsilar.Count == 0)
-                    {
-                        <p class="text-muted">Bekleyen aşı yok.</p>
-                    }
-                    <ul class="list-unstyled">
-                        @foreach (var asi in Model.YaklasanAsilar)
-                        {
-                            <li class="mb-1">
-                                @asi.SonrakiDozTarihi?.ToString("dd.MM.yyyy")
-                                <a asp-controller="Hayvan" asp-action="Details" asp-route-id="@asi.EvcilHayvanId">@asi.EvcilHayvan?.Ad</a>, @asi.AsiAdi
-                                <partial name="_DozRozeti" model="asi" />
-                            </li>
-                        }
-                    </ul>
-                    <a asp-controller="Asi" asp-action="Yaklasan" class="btn btn-sm btn-outline-primary">Hepsini Gör</a>
-                </div>
+        <div class="col">
+            <div class="card vk-ozet">
+                <span class="kutu mavi"><svg class="ikon" aria-hidden="true"><use href="#i-takvim" /></svg></span>
+                <div><strong>@Model.YaklasanRandevuSayisi</strong><span>Yaklaşan randevu</span></div>
+            </div>
+        </div>
+        <div class="col">
+            <div class="card vk-ozet">
+                <span class="kutu sari"><svg class="ikon" aria-hidden="true"><use href="#i-saat" /></svg></span>
+                <div><strong>@Model.OnayBekleyenSayisi</strong><span>Bekleyen onay</span></div>
+            </div>
+        </div>
+        <div class="col">
+            <div class="card vk-ozet">
+                <span class="kutu"><svg class="ikon" aria-hidden="true"><use href="#i-igne" /></svg></span>
+                <div><strong>@Model.GecikenAsiSayisi</strong><span>Geciken aşı</span></div>
             </div>
         </div>
     </div>
 }
 
-<div class="row g-3 mt-2">
-    <div class="col-md-6">
-        <h2 class="h4">Hizmetlerimiz</h2>
-        <table class="table">
-            @foreach (var hizmet in Model.Hizmetler)
-            {
-                <tr>
-                    <td>@hizmet.Ad</td>
-                    <td>@hizmet.SureDakika dk</td>
-                    <td class="text-end">@hizmet.Ucret.ToString("N2") TL</td>
-                </tr>
-            }
-        </table>
+<div class="row g-4">
+    <div class="col-lg-7">
+        @if (User.IsInRole(Roller.Uye))
+        {
+            <div class="card card-body mb-4">
+                <div class="vk-kart-baslik">
+                    <h2>Yaklaşan Randevularım</h2>
+                    <a asp-controller="Randevu" asp-action="Index" class="small">Tümünü gör</a>
+                </div>
+                @if (Model.YaklasanRandevular.Count == 0)
+                {
+                    <p class="vk-bos">Yaklaşan randevunuz yok.</p>
+                }
+                <ul class="vk-liste">
+                    @foreach (var randevu in Model.YaklasanRandevular)
+                    {
+                        <li>
+                            <div class="vk-tarih"><strong>@randevu.BaslangicZamani.Day</strong>@randevu.BaslangicZamani.ToString("MMM")</div>
+                            <div class="bilgi">
+                                <a asp-controller="Randevu" asp-action="Details" asp-route-id="@randevu.Id">@randevu.EvcilHayvan?.Ad · @randevu.Hizmet?.Ad</a>
+                                <small>@randevu.BaslangicZamani.ToString("HH:mm") · @randevu.Veteriner?.AdSoyad</small>
+                            </div>
+                            <partial name="_RandevuDurumu" model="randevu.Durum" />
+                        </li>
+                    }
+                </ul>
+            </div>
+        }
+
+        <div class="card">
+            <div class="card-body pb-0">
+                <div class="vk-kart-baslik mb-0"><h2>Hizmetlerimiz</h2></div>
+            </div>
+            <div class="table-responsive">
+                <table class="table align-middle">
+                    <thead>
+                        <tr>
+                            <th>Hizmet</th>
+                            <th>Süre</th>
+                            <th class="text-end">Ücret</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var hizmet in Model.Hizmetler)
+                        {
+                            <tr>
+                                <td class="fw-semibold">@hizmet.Ad</td>
+                                <td>@hizmet.SureDakika dk</td>
+                                <td class="text-end">@hizmet.Ucret.ToString("N2") TL</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
     </div>
-    <div class="col-md-6">
-        <h2 class="h4">Çalışma Saatlerimiz</h2>
-        <table class="table">
-            @foreach (var saat in Model.CalismaSaatleri)
-            {
-                <tr>
-                    <td>@Gunler.Ad(saat.Gun)</td>
-                    <td class="text-end">@(saat.KapaliMi ? "Kapalı" : $"{saat.Acilis:HH:mm} - {saat.Kapanis:HH:mm}")</td>
-                </tr>
-            }
-        </table>
+
+    <div class="col-lg-5">
+        @if (User.IsInRole(Roller.Uye))
+        {
+            <div class="card card-body mb-4">
+                <div class="vk-kart-baslik">
+                    <h2>Aşı Takvimi</h2>
+                    <a asp-controller="Asi" asp-action="Yaklasan" class="small">Tümünü gör</a>
+                </div>
+                @if (Model.YaklasanAsilar.Count == 0)
+                {
+                    <p class="vk-bos">Bekleyen aşı yok.</p>
+                }
+                <ul class="vk-liste">
+                    @foreach (var asi in Model.YaklasanAsilar)
+                    {
+                        <li>
+                            <div class="vk-tarih"><strong>@asi.SonrakiDozTarihi?.Day</strong>@asi.SonrakiDozTarihi?.ToString("MMM")</div>
+                            <div class="bilgi">
+                                <a asp-controller="Hayvan" asp-action="Details" asp-route-id="@asi.EvcilHayvanId">@asi.EvcilHayvan?.Ad · @asi.AsiAdi</a>
+                                <small>@asi.SonrakiDozTarihi?.Year</small>
+                            </div>
+                            <partial name="_DozRozeti" model="asi" />
+                        </li>
+                    }
+                </ul>
+            </div>
+        }
+
+        <div class="card card-body vk-saatler">
+            <div class="vk-kart-baslik mb-2"><h2>Çalışma Saatleri</h2></div>
+            <ul>
+                @foreach (var saat in Model.CalismaSaatleri)
+                {
+                    <li class="@(saat.Gun == DateTime.Today.DayOfWeek ? "bugun" : "")">
+                        <span>@Gunler.Ad(saat.Gun)</span>
+                        @if (saat.KapaliMi)
+                        {
+                            <span class="kapali">Kapalı</span>
+                        }
+                        else
+                        {
+                            <span>@saat.Acilis.ToString("HH:mm") - @saat.Kapanis.ToString("HH:mm")</span>
+                        }
+                    </li>
+                }
+            </ul>
+        </div>
     </div>
 </div>

@@ -3,12 +3,19 @@
     ViewData["Title"] = "Aşıyı Düzenle";
 }
 
-<h1>Aşıyı Düzenle: @ViewBag.HayvanAdi</h1>
+<div class="vk-ust">
+    <div>
+        <h1>Aşıyı Düzenle: @ViewBag.HayvanAdi</h1>
+        <p>Aşı bilgilerini güncelleyin</p>
+    </div>
+</div>
 
-<form asp-action="Edit" method="post" class="col-md-6">
+<form asp-action="Edit" method="post" class="card vk-form">
     <partial name="_Form" />
-    <button type="submit" class="btn btn-primary">Kaydet</button>
-    <a asp-controller="Hayvan" asp-action="Details" asp-route-id="@Model.EvcilHayvanId" class="btn btn-secondary">Vazgeç</a>
+    <div class="vk-dugmeler">
+        <a asp-controller="Hayvan" asp-action="Details" asp-route-id="@Model.EvcilHayvanId" class="btn btn-outline-secondary">Vazgeç</a>
+        <button type="submit" class="btn btn-primary">Kaydet</button>
+    </div>
 </form>
 
 @section Scripts {

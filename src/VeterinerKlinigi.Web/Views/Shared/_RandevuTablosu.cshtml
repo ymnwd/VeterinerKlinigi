@@ -2,12 +2,12 @@
 @* Yönetim listesi, admin paneli ve veteriner ana sayfasında kullanılan ortak tablo. *@
 @if (Model.Count == 0)
 {
-    <p class="text-muted">Randevu yok.</p>
+    <p class="vk-bos">Randevu yok.</p>
 }
 else
 {
     <div class="table-responsive">
-        <table class="table table-striped align-middle">
+        <table class="table align-middle">
             <thead>
                 <tr>
                     <th>Tarih / Saat</th>
@@ -22,12 +22,15 @@ else
                 @foreach (var randevu in Model)
                 {
                     <tr>
-                        <td>@randevu.BaslangicZamani.ToString("dd.MM.yyyy HH:mm")</td>
+                        <td>
+                            <strong>@randevu.BaslangicZamani.ToString("dd.MM.yyyy")</strong><br />
+                            <small class="text-muted">@randevu.BaslangicZamani.ToString("HH:mm")</small>
+                        </td>
                         <td>@randevu.EvcilHayvan?.Ad (@randevu.EvcilHayvan?.Sahip?.AdSoyad)</td>
                         <td>@randevu.Hizmet?.Ad</td>
                         <td>@randevu.Veteriner?.AdSoyad</td>
                         <td><partial name="_RandevuDurumu" model="randevu.Durum" /></td>
-                        <td class="text-end text-nowrap">
+                        <td class="vk-islem">
                             @if (randevu.Durum == RandevuDurumu.Bekliyor)
                             {
                                 <form asp-area="" asp-controller="Randevu" asp-action="Onayla" asp-route-id="@randevu.Id" method="post" class="d-inline">
@@ -35,7 +38,7 @@ else
                                 </form>
                                 <a asp-area="" asp-controller="Randevu" asp-action="Reddet" asp-route-id="@randevu.Id" class="btn btn-sm btn-outline-danger">Reddet</a>
                             }
-                            <a asp-area="" asp-controller="Randevu" asp-action="Details" asp-route-id="@randevu.Id" class="btn btn-sm btn-outline-secondary">Detay</a>
+                            <a asp-area="" asp-controller="Randevu" asp-action="Details" asp-route-id="@randevu.Id" class="btn btn-sm btn-outline-primary">Detay</a>
                         </td>
                     </tr>
                 }

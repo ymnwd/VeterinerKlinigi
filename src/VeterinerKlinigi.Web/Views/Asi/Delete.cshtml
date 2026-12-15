@@ -3,13 +3,22 @@
     ViewData["Title"] = "Aşıyı Sil";
 }
 
-<h1>Aşıyı Sil: @Model.EvcilHayvan?.Ad</h1>
-<p>
-    <strong>@Model.AsiAdi</strong> (@Model.YapildigiTarih.ToString("dd.MM.yyyy")) kaydını
-    silmek istediğinize emin misiniz?
-</p>
+<div class="vk-ust">
+    <div>
+        <h1>Aşıyı Sil: @Model.EvcilHayvan?.Ad</h1>
+        <p>Bu işlem geri alınamaz</p>
+    </div>
+</div>
 
-<form asp-action="Delete" asp-route-id="@Model.Id" method="post">
-    <button type="submit" class="btn btn-danger">Sil</button>
-    <a asp-controller="Hayvan" asp-action="Details" asp-route-id="@Model.EvcilHayvanId" class="btn btn-secondary">Vazgeç</a>
-</form>
+<div class="card card-body vk-dar">
+    <p>
+        <strong>@Model.AsiAdi</strong> (@Model.YapildigiTarih.ToString("dd.MM.yyyy")) kaydını
+        silmek istediğinize emin misiniz?
+    </p>
+    <form asp-action="Delete" asp-route-id="@Model.Id" method="post">
+        <div class="vk-dugmeler">
+            <a asp-controller="Hayvan" asp-action="Details" asp-route-id="@Model.EvcilHayvanId" class="btn btn-outline-secondary">Vazgeç</a>
+            <button type="submit" class="btn btn-danger">Sil</button>
+        </div>
+    </form>
+</div>
