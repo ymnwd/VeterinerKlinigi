@@ -60,6 +60,21 @@ builder.Services.AddControllersWithViews(options =>
     mesajlar.SetValueMustBeANumberAccessor(alan => "Lütfen bir sayı girin.");
 });
 
+// Identity'nin hazır sayfalarından kullanmadıklarımızı kapat (adres yazılsa da 404 döner).
+string[] kapaliSayfalar =
+[
+    "ForgotPassword", "ForgotPasswordConfirmation", "ResetPassword", "ResetPasswordConfirmation",
+    "ResendEmailConfirmation", "ExternalLogin"
+];
+builder.Services.AddRazorPages(options =>
+{
+    foreach (var sayfa in kapaliSayfalar)
+    {
+        options.Conventions.AddAreaPageRouteModelConvention("Identity", $"/Account/{sayfa}",
+            model => model.Selectors.Clear());
+    }
+});
+
 // MCP sunucusu: yapay zekâ asistanları Mcp/KlinikAraclari.cs içindeki araçları çağırabilir.
 // Stateless: oturum tutulmaz, kullanıcı her istekte token'ından tanınır.
 var mcpJson = new JsonSerializerOptions(McpJsonUtilities.DefaultOptions)
