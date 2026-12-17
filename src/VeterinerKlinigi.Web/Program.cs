@@ -64,7 +64,12 @@ builder.Services.AddControllersWithViews(options =>
 string[] kapaliSayfalar =
 [
     "ForgotPassword", "ForgotPasswordConfirmation", "ResetPassword", "ResetPasswordConfirmation",
-    "ResendEmailConfirmation", "ExternalLogin"
+    "ResendEmailConfirmation", "ExternalLogin", "LoginWith2fa", "LoginWithRecoveryCode", "ConfirmEmailChange",
+    // Hesap ayarları tek sayfada: Manage/Index (Hesabım).
+    "Manage/Email", "Manage/ChangePassword", "Manage/SetPassword", "Manage/ExternalLogins",
+    "Manage/TwoFactorAuthentication", "Manage/EnableAuthenticator", "Manage/ResetAuthenticator",
+    "Manage/GenerateRecoveryCodes", "Manage/ShowRecoveryCodes", "Manage/Disable2fa",
+    "Manage/PersonalData", "Manage/DownloadPersonalData", "Manage/DeletePersonalData"
 ];
 builder.Services.AddRazorPages(options =>
 {

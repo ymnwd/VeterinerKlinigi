@@ -53,12 +53,6 @@ public class LoginModel(SignInManager<ApplicationUser> girisYonetici) : PageMode
         var sonuc = await girisYonetici.PasswordSignInAsync(
             Input.Eposta, Input.Sifre, isPersistent: false, lockoutOnFailure: false);
 
-        // Kullanıcı hesabında iki adımlı doğrulamayı açtıysa kod sayfasına git.
-        if (sonuc.RequiresTwoFactor)
-        {
-            return RedirectToPage("./LoginWith2fa", new { returnUrl });
-        }
-
         if (!sonuc.Succeeded)
         {
             // Hangisinin yanlış olduğunu söylemiyoruz, böylece kayıtlı e-postalar anlaşılmaz.

@@ -1,0 +1,80 @@
+@page
+@model VeterinerKlinigi.Web.Areas.Identity.Pages.Account.Manage.IndexModel
+@{
+    ViewData["Title"] = "Hesabım";
+    Layout = "/Views/Shared/_Layout.cshtml";
+}
+
+<div class="vk-ust">
+    <div>
+        <h1>Hesabım</h1>
+        <p>Kişisel bilgilerinizi, e-postanızı ve şifrenizi buradan değiştirin</p>
+    </div>
+</div>
+
+@* Her bölüm ayrı bir formdur, asp-page-handler hangi metodun çalışacağını belirler. *@
+<form method="post" asp-page-handler="Bilgiler" class="card vk-form mb-4">
+    <div class="vk-kart-baslik"><h2>Kişisel Bilgiler</h2></div>
+    <div class="vk-alanlar">
+        <div>
+            <label asp-for="Bilgiler.AdSoyad" class="form-label"></label>
+            <input asp-for="Bilgiler.AdSoyad" class="form-control" autocomplete="name" />
+            <span asp-validation-for="Bilgiler.AdSoyad" class="text-danger"></span>
+        </div>
+        <div>
+            <label asp-for="Bilgiler.Telefon" class="form-label"></label>
+            <input asp-for="Bilgiler.Telefon" class="form-control" autocomplete="tel" />
+            <span asp-validation-for="Bilgiler.Telefon" class="text-danger"></span>
+        </div>
+    </div>
+    <div class="vk-dugmeler">
+        <button type="submit" class="btn btn-primary">Kaydet</button>
+    </div>
+</form>
+
+<form method="post" asp-page-handler="Eposta" class="card vk-form mb-4">
+    <div class="vk-kart-baslik"><h2>E-posta</h2></div>
+    <label asp-for="Eposta.Adres" class="form-label"></label>
+    @if (Model.EpostaSabit)
+    {
+        <input asp-for="Eposta.Adres" class="form-control bg-body-secondary" readonly />
+        <div class="form-text">Sistemin admin hesabı olduğu için bu adres değiştirilemez.</div>
+    }
+    else
+    {
+        <input asp-for="Eposta.Adres" class="form-control" autocomplete="email" />
+        <span asp-validation-for="Eposta.Adres" class="text-danger"></span>
+        <div class="form-text">Siteye bu adresle giriş yaparsınız.</div>
+        <div class="vk-dugmeler">
+            <button type="submit" class="btn btn-primary">E-postayı Değiştir</button>
+        </div>
+    }
+</form>
+
+<form method="post" asp-page-handler="Sifre" class="card vk-form">
+    <div class="vk-kart-baslik"><h2>Şifre</h2></div>
+    <div class="vk-alanlar">
+        <div class="tam">
+            <label asp-for="Sifre.Mevcut" class="form-label"></label>
+            <input asp-for="Sifre.Mevcut" class="form-control" autocomplete="current-password" />
+            <span asp-validation-for="Sifre.Mevcut" class="text-danger"></span>
+        </div>
+        <div>
+            <label asp-for="Sifre.Yeni" class="form-label"></label>
+            <input asp-for="Sifre.Yeni" class="form-control" autocomplete="new-password" />
+            <span asp-validation-for="Sifre.Yeni" class="text-danger"></span>
+        </div>
+        <div>
+            <label asp-for="Sifre.YeniTekrar" class="form-label"></label>
+            <input asp-for="Sifre.YeniTekrar" class="form-control" autocomplete="new-password" />
+            <span asp-validation-for="Sifre.YeniTekrar" class="text-danger"></span>
+        </div>
+    </div>
+    <div class="vk-dugmeler">
+        <button type="submit" class="btn btn-primary">Şifreyi Değiştir</button>
+    </div>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

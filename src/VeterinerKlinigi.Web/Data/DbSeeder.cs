@@ -8,7 +8,7 @@ namespace VeterinerKlinigi.Web.Data;
 // Önce var mı diye bakar, bu yüzden tekrar tekrar çalışması sorun olmaz.
 public static class DbSeeder
 {
-    private const string AdminEposta = "b241200555@sakarya.edu.tr";
+    public const string AdminEposta = "b241200555@sakarya.edu.tr";
     private const string AdminSifre = "sau";
 
     public static async Task SeedAsync(IServiceProvider servisler)
