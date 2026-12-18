@@ -22,6 +22,7 @@
 
 Bu proje, Sakarya Üniversitesi Web Programlama dersi (2026-2027 Güz) proje ödevi kapsamında
 ASP.NET Core MVC (.NET 10) ile geliştirilen bir veteriner kliniği randevu ve hasta takip sistemidir.
+Uygulamadaki örnek kliniğin adı **Yaman Veteriner Kliniği**'dir.
 
 Hayvan sahipleri üye olur, evcil hayvanlarını ve aşılarını takip eder, uygun saatlere randevu alır.
 Klinik tarafında randevular onaylanır, muayene notu girilir ve raporlar görüntülenir.
@@ -33,12 +34,13 @@ Aynı işlevler REST API ve MCP sunucusu ile başka programlara ve yapay zekâ a
 |---|---|
 | **Ziyaretçi** | Hizmetleri, ücretleri ve çalışma saatlerini görür, üye olur |
 | **Üye** | Evcil hayvan (fotoğraflı) ve aşı kaydı ekler, yaklaşan aşıları görür, randevu alır, düzenler ve iptal eder |
-| **Veteriner** | Kendisine alınan randevuları onaylar veya nedenini yazarak reddeder, muayene notu girer, hayvanların geçmişini görür |
+| **Veteriner** | Kendisine alınan randevuları onaylar veya nedenini yazarak reddeder, muayene notu girer, hayvanların geçmişini görür ve aşı kaydı ekler |
 | **Admin** | Hizmet, veteriner, müsaitlik ve çalışma saatlerini yönetir, bütün randevuları yönetir, hizmet raporunu görür |
 
 - Yeni kayıt olan herkes **Üye** rolünü alır.
 - Admin bir kullanıcı hesabını veteriner kaydına bağlayınca o hesap **Veteriner** rolünü alır.
 - Üye sadece kendi hayvanlarına ve randevularına ulaşır. Başkasının kaydını açmaya çalışırsa 404 döner.
+- Giriş yapan herkes **Hesabım** sayfasından adını, telefonunu, e-postasını ve şifresini değiştirebilir. Aşağıdaki admin hesabının e-postası değiştirilemez.
 
 Uygulama ilk açılışta şu admin hesabını oluşturur:
 
@@ -57,7 +59,7 @@ Uygulama ilk açılışta şu admin hesabını oluşturur:
 | ASP.NET Core Identity | Üyelik, giriş ve roller |
 | Swagger (Swashbuckle) | REST API sayfası |
 | ModelContextProtocol.AspNetCore | MCP sunucusu |
-| Bootstrap 5, jQuery | Arayüz |
+| Bootstrap 5, kendi CSS dosyamız (`site.css`), jQuery | Arayüz |
 
 ## Çalıştırma
 
@@ -81,7 +83,7 @@ VeterinerKlinigi.slnx
 docs/                       API örnekleri, MCP notları, ekran görüntüleri
 src/VeterinerKlinigi.Web/
   Areas/Admin/              Yönetim sayfaları (sadece Admin)
-  Areas/Identity/           Üye olma sayfası
+  Areas/Identity/           Giriş, üye olma ve Hesabım sayfaları
   Controllers/              MVC sayfaları
   Controllers/Api/          REST API
   Mcp/                      MCP araçları
@@ -351,11 +353,15 @@ Görüntülerdeki kişiler ve kayıtlar örnek veridir.
 
 ![Üye olma](docs/ekranlar/02-uye-ol.png)
 
+**Giriş**
+
+![Giriş](docs/ekranlar/21-giris.png)
+
 ### Üye
 
-**Üyenin ana sayfası: yaklaşan randevular ve aşılar**
+**Üyenin ana sayfası: özet sayılar, yaklaşan randevular ve aşılar**
 
-![Üyenin ana sayfası: yaklaşan randevular ve aşılar](docs/ekranlar/03-uye-ana-sayfa.png)
+![Üyenin ana sayfası: özet sayılar, yaklaşan randevular ve aşılar](docs/ekranlar/03-uye-ana-sayfa.png)
 
 **Hayvanlarım**
 
@@ -380,6 +386,10 @@ Görüntülerdeki kişiler ve kayıtlar örnek veridir.
 **Çakışma kontrolü: dolu saat seçilince nedeni gösterilir**
 
 ![Çakışma kontrolü: dolu saat seçilince nedeni gösterilir](docs/ekranlar/09-cakisma-uyarisi.png)
+
+**Hesabım: kişisel bilgiler, e-posta ve şifre tek sayfada**
+
+![Hesabım: kişisel bilgiler, e-posta ve şifre tek sayfada](docs/ekranlar/22-hesabim.png)
 
 ### Veteriner
 
